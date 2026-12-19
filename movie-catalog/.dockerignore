@@ -1,0 +1,11 @@
+.env
+.git
+.github
+.idea
+.vscode
+__pycache__
+*.pyc
+*.pyo
+.venv
+venv
+.DS_Store
