@@ -1,0 +1,196 @@
+/* ==========================================
+МОДАЛЬНОЕ ОКНО (ДЕТАЛИ ФИЛЬМА)
+========================================== */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 5, 5, 0.85);
+    backdrop-filter: blur(8px);
+    z-index: 1000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+.modal-content {
+    background: #121212;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    padding: 36px;
+    width: 100%;
+    max-width: 760px;
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85);
+    animation: modalFadeIn 0.25s ease;
+}
+@keyframes modalFadeIn {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.close-modal {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    width: 34px;
+    height: 34px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+.close-modal:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: rgba(239, 83, 80, 0.1);
+}
+.modal-header h2 {
+    margin: 0 36px 8px 0;
+    font-size: 1.8rem;
+    color: var(--text-main);
+    letter-spacing: -0.02em;
+}
+.modal-meta {
+    color: var(--text-muted);
+    font-size: 0.92rem;
+    margin-bottom: 20px;
+}
+.modal-ratings {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+.rating-badge {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+}
+.rating-badge strong {
+    font-size: 1.05rem;
+    margin-left: 4px;
+    color: var(--accent);
+}
+.rating-badge.imdb strong {
+    color: #f5c518;
+}
+.modal-body {
+    color: #d4d4d8;
+    font-size: 0.95rem;
+    line-height: 1.7;
+}
+.modal-description-box {
+    background: #0a0a0a;
+    padding: 18px 20px;
+    border-radius: 8px;
+    margin-top: 16px;
+    border-left: 3px solid var(--accent);
+}
+.modal-description-box p {
+    margin: 8px 0 0 0;
+    color: var(--text-muted);
+}
+
+/* ==========================================
+   ССЫЛКИ НА IMDb / КИНОПОИСК В МОДАЛКЕ
+   ========================================== */
+a.rating-badge {
+    text-decoration: none;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
+}
+
+a.rating-badge:hover {
+    border-color: var(--accent);
+    background: rgba(239, 83, 80, 0.08);
+    transform: translateY(-1px);
+}
+
+a.rating-badge.imdb:hover {
+    border-color: #f5c518;
+    background: rgba(245, 197, 24, 0.08);
+}
+
+.modal-external-links {
+    margin: 20px 0 0 0;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.modal-external-links a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.2s ease, border-color 0.2s ease;
+    border-bottom: 1px solid transparent;
+}
+
+.modal-external-links a:hover {
+    color: var(--accent-hover);
+    border-bottom-color: var(--accent-hover);
+}
+
+/* Постер в модалке — виден целиком */
+.modal-poster {
+    width: 100%;
+    max-height: 420px;
+    object-fit: contain;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    background: #0a0a0a;
+    display: block;
+}
+/* ==========================================
+   МОДАЛКА: ПОСТЕР СЛЕВА, ИНФО СПРАВА
+   ========================================== */
+.modal-content {
+    max-width: 900px;
+}
+
+.modal-layout {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 28px;
+    align-items: start;
+}
+
+.modal-poster-wrap {
+    width: 100%;
+}
+
+.modal-poster {
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    height: auto;
+    max-height: none;
+    object-fit: cover;
+    border-radius: 10px;
+    margin: 0;
+    display: block;
+    background: #0a0a0a;
+}
+
+.modal-info {
+    min-width: 0; /* чтобы длинный текст не распирал колонку */
+}
+
+@media (max-width: 720px) {
+    .modal-layout {
+        grid-template-columns: 1fr;
+    }
+    .modal-poster-wrap {
+        max-width: 240px;
+        margin: 0 auto;
+    }
+}

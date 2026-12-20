@@ -1,11 +1,35 @@
+# Общий .gitignore для всего репозитория (backend, frontend, служебные файлы)
+
+# Секреты и локальные настройки
 .env
+.env.*
+!.env.example
+
+# Python
 __pycache__/
-*.pyc
-*.pyo
-.idea/
-.vscode/
-.github/
-.DS_Store
+*.py[cod]
 .venv/
 venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Медиафайлы сервера: постеры не храним в Git
+backend/media/*
+!backend/media/posters/
+backend/media/posters/*
+!backend/media/posters/.gitkeep
+
+# Редакторы и ОС
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Логи и временные файлы
 *.log
+tmp/
+node_modules/

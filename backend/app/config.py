@@ -1,0 +1,41 @@
+"""Настройки приложения.
+
+Все значения читаются из переменных окружения (или файла ``.env``).
+Значения по умолчанию подходят только для локальной разработки.
+"""
+
+from functools import lru_cache
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    """Параметры конфигурации backend."""
+
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    app_name: str = "КиноСинтез API"
+    database_url: str = "postgresql://movie_user:movie_pass@db:5432/movie_db"
+
+    secret_key: str = "dev-secret-change-me"
+    jwt_algorithm: str = "HS256"
+    access_token_expire_minutes: int = 60 * 24 * 3  # 3 дня
+
+    cors_origins: list[str] = ["*"]
+
+    media_dir: str = "media"
+    seed_file: str = "data/movies.json"
+
+    demo_enabled: bool = True
+    demo_username: str = "demo"
+    demo_email: str = "demo@kinosintez.ru"
+    demo_password: str = "demo12345"
+
+
+@lru_cache
+def get_settings() -> Settings:
+    """Возвращает настройки (создаются один раз за время работы процесса)."""
+    return Settings()
+
+
+settings = get_settings()

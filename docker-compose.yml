@@ -1,0 +1,50 @@
+# Весь проект одной командой: docker compose up -d --build
+#   frontend → http://localhost:8080
+#   backend  → http://localhost:8000 (документация: /docs)
+#   db       → localhost:5432
+
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-movie_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-movie_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-movie_db}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-movie_user}:${POSTGRES_PASSWORD:-movie_pass}@db:5432/${POSTGRES_DB:-movie_db}
+      SECRET_KEY: ${SECRET_KEY:-dev-secret-change-me}
+      DEMO_ENABLED: ${DEMO_ENABLED:-true}
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend/media:/app/media  # постеры хранятся на сервере, не в Git
+    depends_on:
+      db:
+        condition: service_healthy  # ждём, пока PostgreSQL примет подключения
+    restart: unless-stopped
+
+  frontend:
+    image: nginx:1.27-alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  pgdata:

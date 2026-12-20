@@ -1,0 +1,153 @@
+# КиноСинтез — каталог фильмов
+
+Учебный MVP веб-приложения: каталог из 100 фильмов, сериалов, мультфильмов и аниме
+с поиском, фильтрами, карточкой фильма и личным избранным.
+
+**Стек:** Python 3.11 · FastAPI · SQLAlchemy 2.0 · PostgreSQL 15 · JWT · Docker Compose ·
+HTML/CSS/JavaScript (ES-модули) · nginx.
+
+## Быстрый старт
+
+Нужны только [Git](https://git-scm.com/) и [Docker Desktop](https://www.docker.com/products/docker-desktop/).
+
+```bash
+git clone https://github.com/muhammetali14/<имя-репозитория>.git
+cd <имя-репозитория>
+docker compose up -d --build
+```
+
+| Что            | Адрес                           |
+|----------------|---------------------------------|
+| Сайт           | http://localhost:8080           |
+| API            | http://localhost:8000           |
+| Документация   | http://localhost:8000/docs      |
+
+При первом запуске backend сам создаёт таблицы, загружает каталог из
+`backend/data/movies.json` и создаёт **демо-аккаунт**:
+
+- логин `demo`
+- пароль `demo12345`
+
+На экране входа есть кнопка «Войти как демо-пользователь».
+
+Остановить проект: `docker compose down`. Удалить вместе с базой: `docker compose down -v`.
+
+### Настройки
+
+Без файла `.env` используются значения для разработки. Для своих паролей:
+
+```bash
+cp .env.example .env   # и отредактируйте значения
+```
+
+### Постеры
+
+Картинки не хранятся в Git. Backend раздаёт их из папки `backend/media/posters/`
+по адресу `http://localhost:8000/media/posters/<id>.jpg`. Скачать постеры:
+
+```bash
+cd backend
+pip install imdbinfo
+python scripts/fetch_posters.py
+```
+
+Если поле `poster_url` содержит полную ссылку (`https://...`), сайт берёт картинку по ней.
+Без постера карточка показывается без изображения.
+
+## Структура
+
+```
+.
+├── docker-compose.yml        # db + backend + frontend (nginx)
+├── .env.example              # шаблон переменных окружения
+├── backend/
+│   ├── app/
+│   │   ├── main.py           # создание приложения, CORS, подключение роутеров
+│   │   ├── config.py         # настройки из переменных окружения
+│   │   ├── database.py       # подключение к БД, сессии
+│   │   ├── models.py         # ORM-модели: Movie, User, Favorite
+│   │   ├── schemas.py        # Pydantic-схемы запросов и ответов
+│   │   ├── security.py       # bcrypt и JWT
+│   │   ├── dependencies.py   # зависимости FastAPI: сессия, CRUD, текущий пользователь
+│   │   ├── crud.py           # классы MovieCRUD, UserCRUD, FavoriteCRUD
+│   │   ├── seed.py           # загрузка каталога и демо-аккаунта
+│   │   └── routes/           # маршруты по сущностям
+│   │       ├── system.py     #   /, /health
+│   │       ├── auth.py       #   /register, /login, /me
+│   │       ├── movies.py     #   /movies
+│   │       └── favorites.py  #   /favorites
+│   ├── data/movies.json      # исходные данные каталога
+│   ├── media/posters/        # постеры (не в Git)
+│   ├── scripts/fetch_posters.py
+│   └── tests/                # pytest
+└── frontend/
+    ├── index.html            # каркас: вход, меню, модальное окно
+    ├── views/                # разделы: home, howto, project, about
+    ├── css/                  # стили по назначению
+    ├── js/
+    │   ├── main.js           # точка входа
+    │   ├── config.js         # адрес API, разделы, типы контента
+    │   ├── api.js            # единственное место с fetch
+    │   ├── session.js        # токен в localStorage
+    │   ├── auth.js           # вход, регистрация, демо-вход
+    │   ├── router.js         # hash-роутер (#home, #howto, ...)
+    │   ├── nav.js            # бургер-меню
+    │   ├── components/       # карточка фильма, модальное окно
+    │   └── views/home.js     # каталог, фильтры, избранное
+    └── assets/img/
+```
+
+## API
+
+| Метод  | Адрес                   | Описание                          | JWT |
+|--------|-------------------------|-----------------------------------|-----|
+| GET    | `/health`               | Проверка сервера                  |     |
+| POST   | `/register`             | Регистрация (JSON)                |     |
+| POST   | `/login`                | Вход (form-data), выдаёт JWT      |     |
+| GET    | `/me`                   | Текущий пользователь              | ✓   |
+| GET    | `/movies`               | Каталог: `search`, `genre`, `year`, `type`, `skip`, `limit` | |
+| GET    | `/movies/types`         | Список типов контента             |     |
+| GET    | `/movies/{id}`          | Один фильм                        |     |
+| GET    | `/favorites`            | Избранное                         | ✓   |
+| POST   | `/favorites`            | Добавить (`{"movie_id": 1}`)      | ✓   |
+| DELETE | `/favorites/{movie_id}` | Удалить                           | ✓   |
+
+## Разработка без Docker
+
+```bash
+cd backend
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements-dev.txt
+export DATABASE_URL=postgresql://movie_user:movie_pass@localhost:5432/movie_db
+uvicorn app.main:app --reload
+```
+
+Фронтенд использует ES-модули, поэтому открывать его нужно через веб-сервер, а не двойным кликом:
+
+```bash
+cd frontend
+python -m http.server 8080
+```
+
+### Тесты и стиль кода
+
+Тестам нужна отдельная база PostgreSQL (по умолчанию `movie_test`, адрес задаётся `TEST_DATABASE_URL`):
+
+```bash
+cd backend
+ruff format . && ruff check .   # PEP 8
+pytest
+```
+
+Те же проверки запускаются в GitHub Actions (`.github/workflows/tests.yml`).
+
+## Публикация фронтенда
+
+Workflow `.github/workflows/pages.yml` публикует папку `frontend` на GitHub Pages.
+В настройках репозитория выберите **Settings → Pages → Source: GitHub Actions**.
+Опубликованная страница обращается к API по адресу из `frontend/js/config.js`
+(по умолчанию `http://localhost:8000`), поэтому для работы нужен запущенный backend.
+
+## Автор
+
+Гелдимухаммедов Мухамметали, 2026 · [GitHub](https://github.com/muhammetali14)

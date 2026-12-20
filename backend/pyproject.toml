@@ -1,0 +1,14 @@
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+# pycodestyle (PEP 8), pyflakes, isort, pep8-naming, bugbear, pyupgrade
+select = ["E", "W", "F", "I", "N", "B", "UP"]
+ignore = ["B008"]  # Depends() в значениях по умолчанию — стандартный приём FastAPI
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,38 @@
+<!-- Раздел «Главная»: каталог. Логика — js/views/home.js -->
+<section class="movies-section">
+    <div class="section-header">
+        <div>
+            <span class="section-tag">FastAPI · База данных</span>
+            <h2>Каталог фильмов</h2>
+        </div>
+        <div class="header-actions" role="tablist">
+            <button type="button" class="btn-outline active" data-tab="catalog">Все фильмы</button>
+            <button type="button" class="btn-outline" data-tab="favorites">Моё избранное</button>
+        </div>
+    </div>
+
+    <!-- Кнопки по типу контента создаются из CONTENT_TYPES (js/config.js) -->
+    <div class="type-filters" data-type-filters></div>
+
+    <form class="filters-bar" data-filters>
+        <div class="filter-group filter-search">
+            <label for="search-input" class="visually-hidden">Поиск</label>
+            <input type="search" id="search-input" name="search" placeholder="Поиск: название, актёр, жанр..." maxlength="100">
+        </div>
+        <div class="filter-group">
+            <label for="genre-select" class="visually-hidden">Жанр</label>
+            <select id="genre-select" name="genre"></select>
+        </div>
+        <div class="filter-group">
+            <label for="year-input" class="visually-hidden">Год</label>
+            <input type="number" id="year-input" name="year" placeholder="Год" min="1888" max="2100">
+        </div>
+        <div class="filter-actions">
+            <button type="submit" class="btn-outline active">Найти</button>
+            <button type="reset" class="btn-outline">Сбросить</button>
+        </div>
+    </form>
+
+    <p class="status-text" data-status hidden></p>
+    <div class="movie-grid" data-grid></div>
+</section>
