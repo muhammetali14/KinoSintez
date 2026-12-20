@@ -11,8 +11,8 @@ HTML/CSS/JavaScript (ES-модули) · nginx.
 Нужны только [Git](https://git-scm.com/) и [Docker Desktop](https://www.docker.com/products/docker-desktop/).
 
 ```bash
-git clone https://github.com/muhammetali14/<имя-репозитория>.git
-cd <имя-репозитория>
+git clone https://github.com/muhammetali14/KinoSintez.git
+cd KinoSintez
 docker compose up -d --build
 ```
 
