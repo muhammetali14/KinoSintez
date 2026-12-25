@@ -7,7 +7,7 @@ import { api } from '../api.js';
 import { createMovieCard, setFavoriteState, setWatchedState } from '../components/movieCard.js';
 import { openMovieModal } from '../components/modal.js';
 import { showToast } from '../components/toast.js';
-import { CONTENT_TYPES, GENRES } from '../config.js';
+import { CONTENT_TYPES, GENRES, SORTS } from '../config.js';
 import { el } from '../dom.js';
 
 /** Личные списки пользователя: всё, чем они отличаются, описано здесь. */
@@ -41,8 +41,12 @@ export function initHome(root) {
     const filtersForm = root.querySelector('[data-filters]');
     const typeBar = root.querySelector('[data-type-filters]');
     const tabs = root.querySelectorAll('[data-tab]');
+    const loadMore = root.querySelector('[data-load-more]');
+    const loadMoreButton = loadMore.querySelector('button');
 
-    const state = { tab: 'catalog', type: '', movies: new Map(), requestId: 0 };
+    /** page — последняя загруженная страница каталога (по 20 фильмов). */
+    const state = { tab: 'catalog', type: '', movies: new Map(), requestId: 0, page: 1 };
+    const PAGE_SIZE = 20;
 
     // --- Отрисовка элементов управления ---------------------------------
     CONTENT_TYPES.forEach(({ value, label }) => {
@@ -56,6 +60,7 @@ export function initHome(root) {
     const genreSelect = filtersForm.elements.genre;
     genreSelect.append(new Option('Все жанры', ''));
     GENRES.forEach((genre) => genreSelect.append(new Option(genre, genre)));
+    SORTS.forEach(({ value, label }) => filtersForm.elements.sort.append(new Option(label, value)));
 
     // --- Состояния интерфейса -------------------------------------------
     function showStatus(text, isError = false) {
@@ -74,6 +79,7 @@ export function initHome(root) {
         const isCatalog = tab === 'catalog';
         filtersForm.hidden = !isCatalog;
         typeBar.hidden = !isCatalog;
+        loadMore.hidden = true;
         return isCatalog ? loadCatalog() : loadList(tab);
     }
 
@@ -83,6 +89,7 @@ export function initHome(root) {
             search: data.get('search').trim(),
             genre: data.get('genre'),
             year: data.get('year'),
+            sort: data.get('sort'),
             type: state.type,
         };
     }
@@ -90,36 +97,50 @@ export function initHome(root) {
     const idsOf = (items) => new Set(items.map((item) => item.movie_id));
 
     // --- Загрузка данных ------------------------------------------------
-    async function loadCatalog() {
+    const cardFor = (movie, favoriteIds, watchedIds) =>
+        createMovieCard(movie, { isFavorite: favoriteIds.has(movie.id), isWatched: watchedIds.has(movie.id) });
+
+    /** Первая страница каталога (при смене фильтров) или следующая («Показать ещё»). */
+    async function loadCatalog({ more = false } = {}) {
         const requestId = ++state.requestId; // отбрасываем ответы устаревших запросов
-        showStatus('⏳ Загрузка данных с сервера...');
-        grid.replaceChildren();
+        const page = more ? state.page + 1 : 1;
+        if (more) {
+            loadMoreButton.disabled = true;
+            loadMoreButton.textContent = '⏳ Загрузка...';
+        } else {
+            showStatus('⏳ Загрузка данных с сервера...');
+            grid.replaceChildren();
+            loadMore.hidden = true;
+        }
         try {
             const [movies, favorites, watched] = await Promise.all([
-                api.getMovies(currentFilters()),
+                api.getMovies({ ...currentFilters(), page }),
                 LISTS.favorites.load().catch(() => []),
                 LISTS.watched.load().catch(() => []),
             ]);
             if (requestId !== state.requestId) return;
 
+            state.page = page;
             const favoriteIds = idsOf(favorites);
             const watchedIds = idsOf(watched);
-            state.movies = new Map(movies.map((movie) => [movie.id, movie]));
+            // Фильмы, уже показанные на прошлых страницах, не дублируем
+            const fresh = movies.filter((movie) => !(more && state.movies.has(movie.id)));
+            if (!more) state.movies = new Map();
+            fresh.forEach((movie) => state.movies.set(movie.id, movie));
             showStatus('');
-            if (!movies.length) {
+            loadMore.hidden = movies.length < PAGE_SIZE;
+            if (!more && !movies.length) {
                 showEmpty('Ничего не найдено. Попробуйте изменить фильтры.');
                 return;
             }
-            grid.replaceChildren(
-                ...movies.map((movie) =>
-                    createMovieCard(movie, {
-                        isFavorite: favoriteIds.has(movie.id),
-                        isWatched: watchedIds.has(movie.id),
-                    }),
-                ),
-            );
+            grid.append(...fresh.map((movie) => cardFor(movie, favoriteIds, watchedIds)));
         } catch (error) {
-            if (requestId === state.requestId) showStatus(error.message, true);
+            if (requestId !== state.requestId) return;
+            if (more) alert(error.message);
+            else showStatus(error.message, true);
+        } finally {
+            loadMoreButton.disabled = false;
+            loadMoreButton.textContent = 'Показать ещё';
         }
     }
 
@@ -223,6 +244,11 @@ export function initHome(root) {
         typeBar.querySelectorAll('[data-type]').forEach((b) => b.classList.toggle('active', b === button));
         loadCatalog();
     });
+
+    loadMoreButton.addEventListener('click', () => loadCatalog({ more: true }));
+
+    // Сортировка применяется сразу, без кнопки «Найти»
+    filtersForm.elements.sort.addEventListener('change', () => loadCatalog());
 
     filtersForm.addEventListener('submit', (event) => {
         event.preventDefault();

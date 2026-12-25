@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.crud import UserCRUD
-from app.models import Movie
+from app.models import CONTENT_TYPES_SQL, Movie
 
 logger = logging.getLogger(__name__)
 
@@ -66,6 +66,16 @@ _NEW_COLUMNS = (
     "ALTER TABLE users ADD COLUMN IF NOT EXISTS favorite_genres VARCHAR(200)",
     "ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_url VARCHAR(255)",
     "ALTER TABLE users ADD COLUMN IF NOT EXISTS cover_url VARCHAR(255)",
+    # Каталог из TMDB
+    "ALTER TABLE movies ADD COLUMN IF NOT EXISTS tmdb_id INTEGER",
+    "ALTER TABLE movies ADD COLUMN IF NOT EXISTS media_type VARCHAR(10)",
+    "ALTER TABLE movies ADD COLUMN IF NOT EXISTS tmdb_rating NUMERIC(3, 1)",
+    "ALTER TABLE movies ADD COLUMN IF NOT EXISTS tmdb_votes INTEGER",
+    "ALTER TABLE movies ADD COLUMN IF NOT EXISTS imdb_id VARCHAR(20)",
+    "CREATE UNIQUE INDEX IF NOT EXISTS uq_movies_tmdb ON movies (tmdb_id, media_type)",
+    # Появились типы «Документальный» и «Короткометражка» — обновляем проверку
+    "ALTER TABLE movies DROP CONSTRAINT IF EXISTS ck_movies_type",
+    f"ALTER TABLE movies ADD CONSTRAINT ck_movies_type CHECK (type IN ({CONTENT_TYPES_SQL}))",
 )
 
 

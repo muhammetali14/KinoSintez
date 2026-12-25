@@ -9,3 +9,4 @@ passlib==1.7.4
 bcrypt==4.0.1  # 4.1+ несовместим с passlib 1.7.4
 python-multipart==0.0.20
 pillow==11.1.0
+httpx[socks]==0.28.1  # запросы к TMDB (socks — для прокси VPN-приложения)

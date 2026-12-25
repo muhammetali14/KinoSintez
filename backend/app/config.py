@@ -26,6 +26,16 @@ class Settings(BaseSettings):
     media_dir: str = "media"
     seed_file: str = "data/movies.json"
 
+    # Каталог из TMDB: без токена сайт работает на локальном каталоге (data/movies.json)
+    tmdb_api_token: str = ""
+    tmdb_timeout: float = 8.0
+    # Адреса TMDB можно заменить (например, на свой прокси-сервер)
+    tmdb_api_url: str = "https://api.themoviedb.org/3"
+    tmdb_image_url: str = "https://image.tmdb.org/t/p"
+    # Прокси только для запросов к TMDB (например, локальный прокси VPN-приложения):
+    # http://host.docker.internal:10809 или socks5://host.docker.internal:10808
+    tmdb_proxy: str = ""
+
     demo_enabled: bool = True
     demo_username: str = "demo"
     demo_email: str = "demo@kinosintez.ru"

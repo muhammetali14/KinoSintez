@@ -400,3 +400,36 @@ footer {
     color: var(--text-main);
     border-color: var(--text-muted);
 }
+
+/* Атрибуция TMDB в подвале */
+.tmdb-credit {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    font-size: 0.8rem;
+    max-width: 420px;
+}
+
+.tmdb-logo {
+    height: 14px;
+    width: auto;
+    flex-shrink: 0;
+}
+
+.tmdb-logo-text {
+    flex-shrink: 0;
+    padding: 2px 8px;
+    border-radius: 5px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    color: #0d253f;
+    background: linear-gradient(90deg, #90cea1, #01b4e4);
+}
+
+@media (max-width: 650px) {
+    .tmdb-credit {
+        justify-content: center;
+        text-align: left;
+    }
+}

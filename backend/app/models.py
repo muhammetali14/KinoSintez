@@ -8,6 +8,7 @@ from sqlalchemy import (
     CheckConstraint,
     DateTime,
     ForeignKey,
+    Index,
     Numeric,
     String,
     Text,
@@ -26,9 +27,11 @@ CONTENT_TYPES: tuple[str, ...] = (
     "Мультсериал",
     "Аниме",
     "Аниме-сериал",
+    "Документальный",
+    "Короткометражка",
 )
 
-_types_sql = ", ".join(f"'{t}'" for t in CONTENT_TYPES)
+CONTENT_TYPES_SQL = ", ".join(f"'{t}'" for t in CONTENT_TYPES)
 
 #: Жанры, которые пользователь может отметить как любимые в профиле.
 GENRES: tuple[str, ...] = (
@@ -63,7 +66,9 @@ class Movie(Base):
             "duration_minutes IS NULL OR duration_minutes > 0",
             name="ck_movies_duration",
         ),
-        CheckConstraint(f"type IN ({_types_sql})", name="ck_movies_type"),
+        CheckConstraint(f"type IN ({CONTENT_TYPES_SQL})", name="ck_movies_type"),
+        # Один фильм или сериал TMDB — одна запись в нашей базе.
+        Index("uq_movies_tmdb", "tmdb_id", "media_type", unique=True),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -80,6 +85,13 @@ class Movie(Base):
     type: Mapped[str] = mapped_column(
         String(50), nullable=False, default="Фильм", server_default="Фильм", index=True
     )
+    # Связь с TMDB: id и раздел ("movie" или "tv"). У записей из movies.json, ещё не
+    # найденных в TMDB, — пусто. Рейтинг TMDB и id на IMDb приходят оттуда же.
+    tmdb_id: Mapped[int | None]
+    media_type: Mapped[str | None] = mapped_column(String(10))
+    tmdb_rating: Mapped[Decimal | None] = mapped_column(Numeric(3, 1))
+    tmdb_votes: Mapped[int | None]
+    imdb_id: Mapped[str | None] = mapped_column(String(20))
 
     favorites: Mapped[list["Favorite"]] = relationship(
         back_populates="movie", cascade="all, delete-orphan", passive_deletes=True

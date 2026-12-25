@@ -22,6 +22,7 @@ class MovieFilters:
     genre: str | None = None
     year: int | None = None
     type: str | None = None
+    sort: str = "popular"  # popular — порядок каталога, rating — по рейтингу, new — новые
 
 
 class BaseCRUD:
@@ -54,7 +55,14 @@ class MovieCRUD(BaseCRUD):
         if filters.type:
             query = query.where(Movie.type.ilike(filters.type))
 
-        query = query.order_by(Movie.id).offset(skip).limit(limit)
+        if filters.sort == "rating":
+            rating = func.coalesce(Movie.tmdb_rating, Movie.rating)
+            query = query.order_by(rating.desc().nulls_last(), Movie.id)
+        elif filters.sort == "new":
+            query = query.order_by(Movie.release_year.desc(), Movie.id)
+        else:
+            query = query.order_by(Movie.id)
+        query = query.offset(skip).limit(limit)
         return list(self.db.scalars(query))
 
 

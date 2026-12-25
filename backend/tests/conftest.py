@@ -7,6 +7,8 @@ os.environ["DATABASE_URL"] = os.getenv(
     "TEST_DATABASE_URL", "postgresql://movie_user:movie_pass@localhost:5432/movie_test"
 )
 os.environ.setdefault("SECRET_KEY", "test-secret")
+# Тесты не ходят в настоящий TMDB: по умолчанию каталог локальный, TMDB подменяется в test_tmdb.py
+os.environ["TMDB_API_TOKEN"] = ""
 # Загруженные в тестах картинки складываются во временную папку, а не в media проекта.
 os.environ["MEDIA_DIR"] = tempfile.mkdtemp(prefix="kinosintez-media-")
 

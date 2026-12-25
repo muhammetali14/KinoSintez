@@ -14,6 +14,13 @@ class ORMModel(BaseModel):
 # --- Фильмы ---------------------------------------------------------------
 
 
+class Fact(BaseModel):
+    """Строка блока фактов в окне фильма: «Режиссёр — Кристофер Нолан»."""
+
+    label: str
+    value: str
+
+
 class MovieResponse(ORMModel):
     id: int
     title: str
@@ -29,6 +36,20 @@ class MovieResponse(ORMModel):
     # Оценка пользователей КиноСинтеза: средняя по отзывам и их число.
     site_rating: float | None = None
     site_votes: int = 0
+    # Данные TMDB (если фильм найден там)
+    tmdb_id: int | None = None
+    media_type: str | None = None
+    tmdb_rating: float | None = None
+    tmdb_votes: int | None = None
+    imdb_id: str | None = None
+    # Факты для окна фильма: только в ответе GET /movies/{id}
+    facts: list[Fact] = []
+
+
+class CatalogSource(BaseModel):
+    """Откуда берётся каталог: ``tmdb`` или ``local`` (data/movies.json)."""
+
+    source: str
 
 
 # --- Пользователи и авторизация ------------------------------------------

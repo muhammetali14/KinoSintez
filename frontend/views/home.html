@@ -2,7 +2,7 @@
 <section class="movies-section">
     <div class="section-header">
         <div>
-            <span class="section-tag">Фильмы · Сериалы · Мультфильмы · Аниме</span>
+            <span class="section-tag">Фильмы · Сериалы · Мультфильмы · Аниме · Документальные</span>
             <h2>Каталог фильмов</h2>
         </div>
         <div class="header-actions" role="tablist">
@@ -28,6 +28,10 @@
             <label for="year-input" class="visually-hidden">Год</label>
             <input type="number" id="year-input" name="year" placeholder="Год" min="1888" max="2100">
         </div>
+        <div class="filter-group">
+            <label for="sort-select" class="visually-hidden">Сортировка</label>
+            <select id="sort-select" name="sort"></select>
+        </div>
         <div class="filter-actions">
             <button type="submit" class="btn-outline active">Найти</button>
             <button type="reset" class="btn-outline">Сбросить</button>
@@ -36,4 +40,7 @@
 
     <p class="status-text" data-status hidden></p>
     <div class="movie-grid" data-grid></div>
+    <div class="load-more" data-load-more hidden>
+        <button type="button" class="btn-outline active">Показать ещё</button>
+    </div>
 </section>

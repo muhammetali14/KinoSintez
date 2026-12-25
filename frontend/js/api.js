@@ -71,7 +71,10 @@ export const api = {
     me: () => request('/me', { auth: true }),
 
     // limit с запасом: каталог больше 100 записей (по умолчанию сервер отдаёт 100)
-    getMovies: (filters = {}) => request('/movies', { params: { limit: 200, ...filters } }),
+    /** Страница каталога (по 20): page, sort, search, genre, year, type. */
+    getMovies: (filters = {}) => request('/movies', { params: { page: 1, ...filters } }),
+    /** Откуда каталог: { source: 'tmdb' | 'local' }. */
+    getCatalogSource: () => request('/movies/source'),
     getMovie: (id) => request(`/movies/${id}`),
 
     getFavorites: () => request('/favorites', { auth: true }),
@@ -103,9 +106,18 @@ export const api = {
     deleteImage: (kind) => request(`/me/${kind}`, { method: 'DELETE', auth: true }),
 };
 
-/** Постеры раздаёт backend (/media/...); полные http-ссылки используются как есть. */
-export function mediaUrl(path) {
+/**
+ * Адрес картинки. Полные http-ссылки — как есть; «/tmdb/img/...» — постеры TMDB через наш
+ * сервер; остальное — файлы из папки media на сервере.
+ * @param {string} path
+ * @param {string} [size] — размер постера TMDB: w342 (карточка), w500 (окно), w780 (во весь экран)
+ */
+export function mediaUrl(path, size) {
     if (!path) return null;
     if (/^https?:\/\//.test(path)) return path;
+    if (path.startsWith('/')) {
+        const sized = size ? path.replace(/^\/tmdb\/img\/w\d+\//, `/tmdb/img/${size}/`) : path;
+        return `${API_URL}${sized}`;
+    }
     return `${API_URL}/media/${path}`;
 }

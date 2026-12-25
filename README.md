@@ -41,6 +41,27 @@ docker compose up -d --build
 cp .env.example .env   # и отредактируйте значения
 ```
 
+### Каталог из TMDB
+
+Если задать токен [TMDB](https://www.themoviedb.org/) (API Read Access Token), каталог
+берётся оттуда: фильмы, сериалы, мультфильмы, аниме, документальные и короткометражки.
+Токен кладётся в `.env` в корне проекта (файл не попадает в Git):
+
+```
+TMDB_API_TOKEN=eyJ...
+```
+
+- Браузер не обращается к TMDB напрямую: данные и постеры идут через наш сервер
+  (`/movies`, `/tmdb/img/<размер>/<файл>`), постеры кэшируются в `backend/media/tmdb/`.
+- Фильм из TMDB при первом показе сохраняется в таблицу `movies`, поэтому избранное,
+  просмотренные и отзывы работают как раньше. Фильмы из `movies.json` привязываются
+  к TMDB автоматически — по названию и году.
+- Без токена или при недоступности TMDB сайт работает на своём каталоге (105 записей).
+- Условия TMDB: некоммерческое использование и атрибуция. В подвале сайта и в «О проекте»
+  указан источник и фраза «This product uses the TMDB API but is not endorsed or certified
+  by TMDB». Официальный логотип положите в `frontend/assets/img/tmdb-logo.svg`
+  (скачивается на странице TMDB «Logos & Attribution»); без файла показывается надпись.
+
 ### Постеры
 
 Картинки не хранятся в Git. Backend раздаёт их из папки `backend/media/posters/`
@@ -110,9 +131,11 @@ python scripts/fetch_posters.py
 | POST   | `/register`             | Регистрация (JSON)                |     |
 | POST   | `/login`                | Вход (form-data), выдаёт JWT      |     |
 | GET    | `/me`                   | Текущий пользователь              | ✓   |
-| GET    | `/movies`               | Каталог: `search`, `genre`, `year`, `type`, `skip`, `limit` | |
+| GET    | `/movies`               | Каталог: `page` (по 20), `sort` (`popular`/`rating`/`new`), `search`, `genre`, `year`, `type`; без `page` — `skip`, `limit` | |
 | GET    | `/movies/types`         | Список типов контента             |     |
-| GET    | `/movies/{id}`          | Один фильм                        |     |
+| GET    | `/movies/source`        | Источник каталога: `tmdb` или `local` |  |
+| GET    | `/movies/{id}`          | Один фильм (с фактами из TMDB)    |     |
+| GET    | `/tmdb/img/{size}/{file}` | Постер TMDB через сервер (с кэшем) |   |
 | GET    | `/favorites`            | Избранное                         | ✓   |
 | POST   | `/favorites`            | Добавить (`{"movie_id": 1}`)      | ✓   |
 | DELETE | `/favorites/{movie_id}` | Удалить                           | ✓   |

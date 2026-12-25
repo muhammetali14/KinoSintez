@@ -147,6 +147,11 @@
                     ·
                     <a href="https://t.me/b_boyali" target="_blank" rel="noopener">Telegram</a>
                 </p>
+                <!-- Атрибуция TMDB (обязательное условие API) — показывается, когда каталог из TMDB -->
+                <p class="tmdb-credit" data-tmdb-credit hidden>
+                    <img src="assets/img/tmdb-logo.svg" alt="TMDB" class="tmdb-logo">
+                    <span>This product uses the TMDB API but is not endorsed or certified by TMDB.</span>
+                </p>
             </div>
         </footer>
     </div>
@@ -166,6 +171,12 @@
                     <button type="button" class="modal-poster-btn" data-open-lightbox aria-label="Открыть постер во весь экран">
                         <img class="modal-poster" data-field="poster" src="" alt="" hidden>
                     </button>
+                    <!-- Факты из TMDB: режиссёр, страна, премьера, бюджет, возраст -->
+                    <dl class="modal-facts" data-facts hidden></dl>
+                    <div class="modal-actions">
+                        <button type="button" class="btn-fav" data-modal-list="favorites"></button>
+                        <button type="button" class="btn-outline modal-watched" data-modal-list="watched"></button>
+                    </div>
                 </div>
                 <div class="modal-info">
                     <div class="modal-header">
@@ -177,12 +188,12 @@
                             КиноСинтез: <strong data-field="site-rating"></strong>
                             <small data-field="site-votes"></small>
                         </span>
-                        <a class="rating-badge" data-link="kinopoisk" href="#" target="_blank" rel="noopener" title="Открыть на Кинопоиске">
-                            Кинопоиск: <strong data-field="rating"></strong>
+                        <a class="rating-badge tmdb" data-link="tmdb" href="#" target="_blank" rel="noopener" title="Рейтинг TMDB">
+                            TMDB: <strong data-field="tmdb-rating"></strong>
+                            <small data-field="tmdb-votes"></small>
                         </a>
-                        <a class="rating-badge imdb" data-link="imdb" href="#" target="_blank" rel="noopener" title="Открыть на IMDb">
-                            IMDb: <strong data-field="imdb"></strong>
-                        </a>
+                        <a class="rating-badge external" data-link="kinopoisk" href="#" target="_blank" rel="noopener" title="Открыть на Кинопоиске">Кинопоиск ↗</a>
+                        <a class="rating-badge external imdb" data-link="imdb" href="#" target="_blank" rel="noopener" title="Открыть на IMDb">IMDb ↗</a>
                     </div>
                     <div class="modal-body">
                         <p><strong>В ролях:</strong> <span data-field="actors"></span></p>
@@ -191,11 +202,6 @@
                             <p data-field="description"></p>
                         </div>
                     </div>
-                    <p class="modal-external-links">
-                        Подробнее:
-                        <a data-link="imdb" href="#" target="_blank" rel="noopener">IMDb</a> ·
-                        <a data-link="kinopoisk" href="#" target="_blank" rel="noopener">Кинопоиск</a>
-                    </p>
                     <section class="reviews" data-reviews aria-labelledby="reviews-title">
                         <div class="reviews-head">
                             <h3 id="reviews-title">Отзывы</h3>

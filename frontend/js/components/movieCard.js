@@ -43,7 +43,7 @@ export function createMovieCard(movie, { isFavorite = false, isWatched = false, 
     card.tabIndex = 0;
     card.setAttribute('aria-label', `${movie.title}, открыть подробности`);
 
-    const posterSrc = mediaUrl(movie.poster_url);
+    const posterSrc = mediaUrl(movie.poster_url, 'w342');
     if (posterSrc) {
         const img = el('img', 'movie-poster');
         img.src = posterSrc;
@@ -56,7 +56,7 @@ export function createMovieCard(movie, { isFavorite = false, isWatched = false, 
     const top = el('div', 'card-top');
     top.append(
         el('span', 'movie-year', movie.release_year ?? '—'),
-        el('span', 'movie-rating', `★ ${formatRating(movie.rating)}`),
+        el('span', 'movie-rating', ratingLabel(movie)),
     );
 
     const footer = el('div', 'card-footer');
@@ -78,6 +78,12 @@ export function createMovieCard(movie, { isFavorite = false, isWatched = false, 
     return card;
 }
 
+/** Рейтинг на карточке: TMDB, если фильм найден там, иначе рейтинг из нашего каталога. */
+function ratingLabel(movie) {
+    if (movie.tmdb_rating != null) return `TMDB ★ ${formatRating(movie.tmdb_rating)}`;
+    return `★ ${formatRating(movie.rating)}`;
+}
+
 /** Строка «КиноСинтез 8.4 · 12» — оценка пользователей сайта. */
 function setSiteRating(node, movie) {
     const votes = movie.site_votes || 0;
@@ -93,10 +99,23 @@ function setSiteRating(node, movie) {
     node.title = `Средняя оценка пользователей КиноСинтеза (${votes})`;
 }
 
-// Отзыв изменили в окне фильма — обновляем оценку на всех карточках этого фильма
+// Отзыв изменили или открыли окно фильма — обновляем оценки на всех карточках этого фильма
 window.addEventListener('movie:rating', (event) => {
     const movie = event.detail;
-    document.querySelectorAll(`.movie-card[data-movie-id="${movie.id}"] .movie-site-rating`).forEach((node) => {
-        setSiteRating(node, movie);
+    document.querySelectorAll(`.movie-card[data-movie-id="${movie.id}"]`).forEach((card) => {
+        const site = card.querySelector('.movie-site-rating');
+        if (site) setSiteRating(site, movie);
+        const rating = card.querySelector('.movie-rating');
+        if (rating) rating.textContent = ratingLabel(movie);
     });
+});
+
+// Избранное/просмотренное изменили в окне фильма — обновляем кнопки на карточках
+window.addEventListener('movie:list', (event) => {
+    const { movieId, list, active } = event.detail;
+    const action = list === 'favorites' ? 'toggle-favorite' : 'toggle-watched';
+    const setState = list === 'favorites' ? setFavoriteState : setWatchedState;
+    document
+        .querySelectorAll(`.movie-card[data-movie-id="${movieId}"] [data-action="${action}"]`)
+        .forEach((button) => setState(button, active));
 });

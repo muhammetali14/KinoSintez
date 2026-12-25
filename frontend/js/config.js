@@ -35,6 +35,15 @@ export const CONTENT_TYPES = [
     { value: 'Мультсериал', label: 'Мультсериалы' },
     { value: 'Аниме', label: 'Аниме' },
     { value: 'Аниме-сериал', label: 'Аниме-сериалы' },
+    { value: 'Документальный', label: 'Документальные' },
+    { value: 'Короткометражка', label: 'Короткометражки' },
+];
+
+/** Сортировка каталога: value — параметр sort в GET /movies. */
+export const SORTS = [
+    { value: 'popular', label: 'Сначала популярные' },
+    { value: 'rating', label: 'Высокий рейтинг' },
+    { value: 'new', label: 'Сначала новые' },
 ];
 
 export const GENRES = [

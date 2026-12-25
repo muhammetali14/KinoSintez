@@ -1,5 +1,6 @@
 /** Точка входа: связывает модули и переключает экраны входа и приложения. */
 
+import { api } from './api.js';
 import { initAuth, showAuthMessage } from './auth.js';
 import { avatar, displayName } from './components/reviews.js';
 import { initModal } from './components/modal.js';
@@ -37,11 +38,29 @@ async function showProfileLink() {
     }
 }
 
+/**
+ * Атрибуция TMDB в подвале — обязательное условие их API. Показываем, только если каталог
+ * действительно из TMDB. Если файла логотипа нет, вместо него — надпись «TMDB».
+ */
+async function showTmdbCredit() {
+    const credit = document.querySelector('[data-tmdb-credit]');
+    const { source } = await api.getCatalogSource().catch(() => ({ source: 'local' }));
+    credit.hidden = source !== 'tmdb';
+}
+
+function initTmdbLogo() {
+    const logo = document.querySelector('.tmdb-logo');
+    logo?.addEventListener('error', () => logo.replaceWith(el('span', 'tmdb-logo-text', 'TMDB')), {
+        once: true,
+    });
+}
+
 function showApp() {
     authScreen.hidden = true;
     app.hidden = false;
     startRouter();
     showProfileLink();
+    showTmdbCredit();
 }
 
 function showAuth() {
@@ -51,6 +70,7 @@ function showAuth() {
 
 if (location.protocol !== 'file:') {
     initModal();
+    initTmdbLogo();
     initBurger();
     initThemeToggle(document.getElementById('theme-btn'));
     initAuth({ onSuccess: showApp });

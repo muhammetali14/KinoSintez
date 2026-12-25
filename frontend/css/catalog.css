@@ -349,3 +349,14 @@
     from { opacity: 0; transform: translate(-50%, 10px); }
     to { opacity: 1; transform: translate(-50%, 0); }
 }
+
+/* «Показать ещё» под каталогом */
+.load-more {
+    display: flex;
+    justify-content: center;
+    margin: 32px 0 8px;
+}
+
+.load-more .btn-outline {
+    min-width: 220px;
+}
