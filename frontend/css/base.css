@@ -5,11 +5,96 @@
     --bg-surface: #121212;
     --bg-surface-hover: #181818;
     --accent: #ef5350;
+    --accent-rgb: 239, 83, 80;
     --accent-hover: #e53935;
     --success: #10b981;
     --text-main: #ffffff;
     --text-muted: #8e8e93;
     --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.14);
+    --border-hover: rgba(255, 255, 255, 0.3);
+    --tint-1: rgba(255, 255, 255, 0.02);
+    --tint-2: rgba(255, 255, 255, 0.05);
+    --bg-rgb: 10, 10, 10;
+    --input-bg: #0a0a0a;
+    --card-a: #151515;
+    --card-b: #0d0d0d;
+    --text-soft: #d4d4d8;
+    --text-faint: #52525b;
+    --footer-bg: #070707;
+    --auth-box: rgba(18, 18, 18, 0.95);
+    --overlay: rgba(5, 5, 5, 0.85);
+    --imdb: #f5c518;
+    --watched: #60a5fa;
+    --watched-bg: rgba(96, 165, 250, 0.12);
+    --toast-bg: #f4f4f5;
+    --toast-text: #16161a;
+    --toast-action: #d93a37;
+    --scheme: dark;
+    color-scheme: dark;
+}
+
+/* Светлая тема «бордо и графит»: переопределяются только переменные, вёрстка общая */
+:root[data-theme="light"] {
+    --bg-black: #f7f3ee;
+    --bg-surface: #fffdfa;
+    --bg-surface-hover: #f3ede6;
+    --accent: #8e1b2b;
+    --accent-hover: #6f1421;
+    --accent-rgb: 142, 27, 43;
+    --success: #0f7a55;
+    --text-main: #1f1a19;
+    --text-muted: #6b625d;
+    --text-soft: #3a3331;
+    --text-faint: #a39a94;
+    --border: rgba(60, 35, 25, 0.1);
+    --border-strong: rgba(60, 35, 25, 0.16);
+    --border-hover: rgba(60, 35, 25, 0.32);
+    --tint-1: rgba(60, 35, 25, 0.02);
+    --tint-2: rgba(60, 35, 25, 0.05);
+    --bg-rgb: 247, 243, 238;
+    --input-bg: #fffdfa;
+    --card-a: #fffdfa;
+    --card-b: #fbf7f2;
+    --footer-bg: #efe8e0;
+    --auth-box: rgba(255, 253, 250, 0.96);
+    --overlay: rgba(31, 26, 25, 0.5);
+    --imdb: #9a6a00;
+    --watched: #2f5d8a;
+    --watched-bg: rgba(47, 93, 138, 0.1);
+    --toast-bg: #241c1b;
+    --toast-text: #f7f3ee;
+    --toast-action: #f0a3ad;
+    --scheme: light;
+    color-scheme: light;
+}
+
+/* Свой фон для светлой темы — белые волны, без чёрно-белого фильтра */
+:root[data-theme="light"] .page-bg {
+    background-image: url('../assets/img/light-bg.jpg');
+    filter: none;
+}
+
+/* Волны видны справа; слева фон светлее, чтобы читался текст */
+:root[data-theme="light"] .page-bg::after {
+    background: linear-gradient(
+        to right,
+        rgba(var(--bg-rgb), 0.82) 0%,
+        rgba(var(--bg-rgb), 0.55) 35%,
+        rgba(var(--bg-rgb), 0.15) 70%,
+        transparent 100%
+    );
+}
+
+/* Тени в светлой теме мягче */
+:root[data-theme="light"] .movie-card {
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+:root[data-theme="light"] .movie-card:hover,
+:root[data-theme="light"] .auth-box,
+:root[data-theme="light"] .modal-content {
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.1);
 }
 
 * {
@@ -48,16 +133,16 @@ body {
     background: 
         linear-gradient(
             to right, 
-            #0a0a0a 0%, 
-            rgba(10, 10, 10, 0.92) 40%, 
-            rgba(10, 10, 10, 0.55) 70%, 
-            rgba(10, 10, 10, 0.25) 100%
+            var(--bg-black) 0%, 
+            rgba(var(--bg-rgb), 0.92) 40%, 
+            rgba(var(--bg-rgb), 0.55) 70%, 
+            rgba(var(--bg-rgb), 0.25) 100%
         ),
         linear-gradient(
             to bottom, 
             transparent 0%, 
-            rgba(10, 10, 10, 0.7) 60%, 
-            #0a0a0a 100%
+            rgba(var(--bg-rgb), 0.7) 60%, 
+            var(--bg-black) 100%
         );
 }
 

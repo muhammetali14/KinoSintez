@@ -15,12 +15,18 @@ logger = logging.getLogger(__name__)
 
 
 def seed_movies(db: Session, path: str | Path = settings.seed_file) -> int:
-    """Загружает каталог из JSON, если таблица movies пуста. Возвращает число записей."""
-    if db.scalar(select(Movie.id).limit(1)) is not None:
+    """Добавляет из JSON фильмы, которых ещё нет в базе (сверка по id).
+
+    Так новые записи в ``movies.json`` попадают в уже работающую базу без её пересоздания,
+    а существующие фильмы, избранное и пользователи не трогаются. Возвращает число добавленных.
+    """
+    items = json.loads(Path(path).read_text(encoding="utf-8"))
+    existing = set(db.scalars(select(Movie.id)))
+    new_items = [item for item in items if item["id"] not in existing]
+    if not new_items:
         return 0
 
-    items = json.loads(Path(path).read_text(encoding="utf-8"))
-    db.add_all(Movie(**item) for item in items)
+    db.add_all(Movie(**item) for item in new_items)
     db.commit()
 
     # Записи вставлены с явными id — сдвигаем счётчик, чтобы новые id не конфликтовали.
@@ -33,8 +39,8 @@ def seed_movies(db: Session, path: str | Path = settings.seed_file) -> int:
         )
         db.commit()
 
-    logger.info("Каталог загружен: %s записей", len(items))
-    return len(items)
+    logger.info("В каталог добавлено записей: %s", len(new_items))
+    return len(new_items)
 
 
 def seed_demo_user(db: Session) -> None:
@@ -47,6 +53,30 @@ def seed_demo_user(db: Session) -> None:
         logger.info("Создан демо-аккаунт %s", settings.demo_username)
 
 
+# Колонки, добавленные после первой версии. create_all() создаёт только новые таблицы,
+# а в уже существующую таблицу users колонки нужно добавить отдельно.
+_NEW_COLUMNS = (
+    "ALTER TABLE users ADD COLUMN IF NOT EXISTS is_public BOOLEAN NOT NULL DEFAULT true",
+    "ALTER TABLE users ADD COLUMN IF NOT EXISTS show_favorites BOOLEAN NOT NULL DEFAULT false",
+    "ALTER TABLE users ADD COLUMN IF NOT EXISTS show_watched BOOLEAN NOT NULL DEFAULT false",
+    "ALTER TABLE users ADD COLUMN IF NOT EXISTS display_name VARCHAR(50)",
+    "ALTER TABLE users ADD COLUMN IF NOT EXISTS tagline VARCHAR(60)",
+    "ALTER TABLE users ADD COLUMN IF NOT EXISTS bio VARCHAR(200)",
+    "ALTER TABLE users ADD COLUMN IF NOT EXISTS accent_color VARCHAR(7)",
+    "ALTER TABLE users ADD COLUMN IF NOT EXISTS favorite_genres VARCHAR(200)",
+    "ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_url VARCHAR(255)",
+    "ALTER TABLE users ADD COLUMN IF NOT EXISTS cover_url VARCHAR(255)",
+)
+
+
+def upgrade_schema(db: Session) -> None:
+    """Добавляет новые колонки в базу, созданную старой версией приложения."""
+    for statement in _NEW_COLUMNS:
+        db.execute(text(statement))
+    db.commit()
+
+
 def seed_database(db: Session) -> None:
+    upgrade_schema(db)
     seed_movies(db)
     seed_demo_user(db)

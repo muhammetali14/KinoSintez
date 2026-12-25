@@ -4,12 +4,14 @@ from datetime import datetime
 from decimal import Decimal
 
 from sqlalchemy import (
+    Boolean,
     CheckConstraint,
     DateTime,
     ForeignKey,
     Numeric,
     String,
     Text,
+    UniqueConstraint,
     func,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -27,6 +29,23 @@ CONTENT_TYPES: tuple[str, ...] = (
 )
 
 _types_sql = ", ".join(f"'{t}'" for t in CONTENT_TYPES)
+
+#: Жанры, которые пользователь может отметить как любимые в профиле.
+GENRES: tuple[str, ...] = (
+    "Фантастика",
+    "Драма",
+    "Боевик",
+    "Триллер",
+    "Криминал",
+    "Комедия",
+    "Приключения",
+    "Фэнтези",
+    "Детектив",
+    "Мелодрама",
+    "Ужасы",
+    "Мультфильмы",
+    "Аниме",
+)
 
 
 class Movie(Base):
@@ -65,6 +84,12 @@ class Movie(Base):
     favorites: Mapped[list["Favorite"]] = relationship(
         back_populates="movie", cascade="all, delete-orphan", passive_deletes=True
     )
+    watched: Mapped[list["Watched"]] = relationship(
+        back_populates="movie", cascade="all, delete-orphan", passive_deletes=True
+    )
+    reviews: Mapped[list["Review"]] = relationship(
+        back_populates="movie", cascade="all, delete-orphan", passive_deletes=True
+    )
 
 
 class User(Base):
@@ -79,8 +104,26 @@ class User(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
+    # Настройки приватности: что другие пользователи видят в профиле.
+    is_public: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default="true")
+    show_favorites: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default="false")
+    show_watched: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default="false")
+    # Оформление профиля. Логин (username) не меняется, меняется имя на сайте.
+    display_name: Mapped[str | None] = mapped_column(String(50))
+    tagline: Mapped[str | None] = mapped_column(String(60))
+    bio: Mapped[str | None] = mapped_column(String(200))
+    accent_color: Mapped[str | None] = mapped_column(String(7))
+    favorite_genres: Mapped[str | None] = mapped_column(String(200))  # через запятую
+    avatar_url: Mapped[str | None] = mapped_column(String(255))
+    cover_url: Mapped[str | None] = mapped_column(String(255))
 
     favorites: Mapped[list["Favorite"]] = relationship(
+        back_populates="user", cascade="all, delete-orphan", passive_deletes=True
+    )
+    watched: Mapped[list["Watched"]] = relationship(
+        back_populates="user", cascade="all, delete-orphan", passive_deletes=True
+    )
+    reviews: Mapped[list["Review"]] = relationship(
         back_populates="user", cascade="all, delete-orphan", passive_deletes=True
     )
 
@@ -102,3 +145,52 @@ class Favorite(Base):
 
     user: Mapped[User] = relationship(back_populates="favorites")
     movie: Mapped[Movie] = relationship(back_populates="favorites", lazy="joined")
+
+
+class Watched(Base):
+    """Просмотренный фильм пользователя (вторая связь M:N между users и movies)."""
+
+    __tablename__ = "watched"
+
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    movie_id: Mapped[int] = mapped_column(
+        ForeignKey("movies.id", ondelete="CASCADE"), primary_key=True
+    )
+    watched_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+    user: Mapped[User] = relationship(back_populates="watched")
+    movie: Mapped[Movie] = relationship(back_populates="watched", lazy="joined")
+
+
+class Review(Base):
+    """Публичный отзыв: оценка 1–10 и необязательный комментарий.
+
+    Один пользователь — один отзыв на фильм; передумал — изменяет свой отзыв.
+    """
+
+    __tablename__ = "reviews"
+    __table_args__ = (
+        UniqueConstraint("user_id", "movie_id", name="uq_reviews_user_movie"),
+        CheckConstraint("rating BETWEEN 1 AND 10", name="ck_reviews_rating"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    movie_id: Mapped[int] = mapped_column(
+        ForeignKey("movies.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    rating: Mapped[int] = mapped_column(nullable=False)
+    text: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    user: Mapped[User] = relationship(back_populates="reviews", lazy="joined")
+    movie: Mapped[Movie] = relationship(back_populates="reviews", lazy="joined")

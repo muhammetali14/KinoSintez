@@ -1,0 +1,47 @@
+<!-- Профиль пользователя (#user/<логин>). Логика — js/views/profile.js -->
+<section class="profile-page" data-profile>
+    <p class="status-text" data-status>⏳ Загрузка профиля...</p>
+
+    <div class="profile-wrap" data-content hidden>
+        <div class="profile-cover" data-cover>
+            <img data-cover-img alt="" hidden>
+        </div>
+
+        <header class="profile-head">
+            <div class="profile-ava" data-avatar></div>
+            <div class="profile-info">
+                <div class="profile-name-row">
+                    <h1 data-name></h1>
+                    <span class="profile-badge" data-private-badge hidden>Закрытый профиль</span>
+                </div>
+                <p class="profile-nick"><span data-nick></span><span data-tagline></span></p>
+                <p class="profile-bio" data-bio hidden></p>
+                <div class="profile-genres" data-genres></div>
+            </div>
+            <button type="button" class="profile-edit-btn" data-edit hidden>✎ Редактировать профиль</button>
+        </header>
+
+        <div class="profile-stats">
+            <div><b data-reviews-count>0</b><span>отзывов</span></div>
+            <div><b data-average>—</b><span>средняя оценка</span></div>
+            <div data-favorites-stat hidden><b data-favorites-count>0</b><span>в избранном</span></div>
+            <p class="profile-since" data-since></p>
+        </div>
+
+        <div class="profile-closed" data-closed hidden>
+            <span aria-hidden="true">🔒</span>
+            <p>Пользователь скрыл профиль</p>
+        </div>
+
+        <div data-sections hidden>
+            <div class="profile-tabs" role="tablist" aria-label="Разделы профиля">
+                <button type="button" role="tab" class="active" data-tab="reviews" aria-selected="true">Отзывы</button>
+                <button type="button" role="tab" data-tab="favorites" aria-selected="false">Избранное</button>
+                <button type="button" role="tab" data-tab="watched" aria-selected="false">Просмотренные</button>
+            </div>
+            <div class="profile-reviews" role="tabpanel" data-panel="reviews"></div>
+            <div class="movie-grid" role="tabpanel" data-panel="favorites" hidden></div>
+            <div class="movie-grid" role="tabpanel" data-panel="watched" hidden></div>
+        </div>
+    </div>
+</section>

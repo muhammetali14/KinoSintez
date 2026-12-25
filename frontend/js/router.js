@@ -1,5 +1,6 @@
 /**
  * Hash-роутер: адрес #<id> → разметка views/<id>.html + инициализация раздела.
+ * Профиль пользователя открывается по адресу #user/<имя> (раздела нет в меню).
  * Чтобы добавить раздел: файл в views/, запись в VIEWS (config.js),
  * при необходимости — функция в INITIALIZERS.
  */
@@ -7,10 +8,14 @@
 import { DEFAULT_VIEW, VIEWS } from './config.js';
 import { el } from './dom.js';
 import { closeMenu } from './nav.js';
+import { initAbout } from './views/about.js';
 import { initHome } from './views/home.js';
+import { initProfile } from './views/profile.js';
 
 const INITIALIZERS = {
     home: initHome,
+    about: initAbout,
+    profile: initProfile,
 };
 
 const container = document.getElementById('view');
@@ -26,13 +31,19 @@ async function loadTemplate(viewId) {
     return templates.get(viewId);
 }
 
-function currentViewId() {
-    const id = location.hash.slice(1);
-    return VIEWS.some((view) => view.id === id) ? id : DEFAULT_VIEW;
+/**
+ * Разбирает адрес: #home → раздел home; #user/<имя> → страница профиля с параметром.
+ */
+function currentRoute() {
+    const [id, ...rest] = location.hash.slice(1).split('/');
+    if (id === 'user' && rest.length) {
+        return { viewId: 'profile', param: decodeURIComponent(rest.join('/')) };
+    }
+    return { viewId: VIEWS.some((view) => view.id === id) ? id : DEFAULT_VIEW, param: null };
 }
 
 export async function renderRoute() {
-    const viewId = currentViewId();
+    const { viewId, param } = currentRoute();
     navLinks.querySelectorAll('a').forEach((link) => {
         const isActive = link.dataset.view === viewId;
         link.classList.toggle('active', isActive);
@@ -50,7 +61,7 @@ export async function renderRoute() {
     container.classList.remove('is-loaded');
     void container.offsetWidth; // перезапуск анимации появления
     container.classList.add('is-loaded');
-    INITIALIZERS[viewId]?.(container);
+    INITIALIZERS[viewId]?.(container, param);
     window.scrollTo({ top: 0 });
 }
 

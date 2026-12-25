@@ -1,13 +1,39 @@
 /**
- * Раздел «Главная»: каталог, поиск, фильтры и избранное.
- * Получает корневой элемент раздела от роутера.
+ * Раздел «Главная»: каталог, поиск, фильтры и личные списки
+ * («Моё избранное», «Просмотренные»). Получает корневой элемент раздела от роутера.
  */
 
 import { api } from '../api.js';
-import { createMovieCard, setFavoriteState } from '../components/movieCard.js';
+import { createMovieCard, setFavoriteState, setWatchedState } from '../components/movieCard.js';
 import { openMovieModal } from '../components/modal.js';
+import { showToast } from '../components/toast.js';
 import { CONTENT_TYPES, GENRES } from '../config.js';
 import { el } from '../dom.js';
+
+/** Личные списки пользователя: всё, чем они отличаются, описано здесь. */
+const LISTS = {
+    favorites: {
+        load: api.getFavorites,
+        add: api.addFavorite,
+        remove: api.removeFavorite,
+        removed: 'Фильм убран из избранного',
+        loading: '⏳ Загрузка избранного...',
+        empty: 'У вас пока нет избранных фильмов',
+        setState: setFavoriteState,
+    },
+    watched: {
+        load: api.getWatched,
+        add: api.addWatched,
+        remove: api.removeWatched,
+        removed: 'Фильм убран из просмотренных',
+        loading: '⏳ Загрузка просмотренных...',
+        empty: 'Здесь появятся фильмы, которые вы отметили как просмотренные',
+        setState: setWatchedState,
+    },
+};
+
+/** Кнопка на карточке → список, которым она управляет. */
+const TOGGLE_ACTIONS = { 'toggle-favorite': 'favorites', 'toggle-watched': 'watched' };
 
 export function initHome(root) {
     const grid = root.querySelector('[data-grid]');
@@ -48,7 +74,7 @@ export function initHome(root) {
         const isCatalog = tab === 'catalog';
         filtersForm.hidden = !isCatalog;
         typeBar.hidden = !isCatalog;
-        return isCatalog ? loadCatalog() : loadFavorites();
+        return isCatalog ? loadCatalog() : loadList(tab);
     }
 
     function currentFilters() {
@@ -61,19 +87,23 @@ export function initHome(root) {
         };
     }
 
+    const idsOf = (items) => new Set(items.map((item) => item.movie_id));
+
     // --- Загрузка данных ------------------------------------------------
     async function loadCatalog() {
         const requestId = ++state.requestId; // отбрасываем ответы устаревших запросов
         showStatus('⏳ Загрузка данных с сервера...');
         grid.replaceChildren();
         try {
-            const [movies, favorites] = await Promise.all([
+            const [movies, favorites, watched] = await Promise.all([
                 api.getMovies(currentFilters()),
-                api.getFavorites().catch(() => []),
+                LISTS.favorites.load().catch(() => []),
+                LISTS.watched.load().catch(() => []),
             ]);
             if (requestId !== state.requestId) return;
 
-            const favoriteIds = new Set(favorites.map((fav) => fav.movie_id));
+            const favoriteIds = idsOf(favorites);
+            const watchedIds = idsOf(watched);
             state.movies = new Map(movies.map((movie) => [movie.id, movie]));
             showStatus('');
             if (!movies.length) {
@@ -81,53 +111,78 @@ export function initHome(root) {
                 return;
             }
             grid.replaceChildren(
-                ...movies.map((movie) => createMovieCard(movie, { isFavorite: favoriteIds.has(movie.id) })),
+                ...movies.map((movie) =>
+                    createMovieCard(movie, {
+                        isFavorite: favoriteIds.has(movie.id),
+                        isWatched: watchedIds.has(movie.id),
+                    }),
+                ),
             );
         } catch (error) {
             if (requestId === state.requestId) showStatus(error.message, true);
         }
     }
 
-    async function loadFavorites() {
+    async function loadList(name) {
+        const list = LISTS[name];
         const requestId = ++state.requestId;
-        showStatus('⏳ Загрузка избранного...');
+        showStatus(list.loading);
         grid.replaceChildren();
         try {
-            const favorites = await api.getFavorites();
+            const [favorites, watched] = await Promise.all([
+                LISTS.favorites.load(),
+                LISTS.watched.load(),
+            ]);
             if (requestId !== state.requestId) return;
 
-            state.movies = new Map(favorites.map((fav) => [fav.movie.id, fav.movie]));
+            const items = name === 'favorites' ? favorites : watched;
+            const favoriteIds = idsOf(favorites);
+            const watchedIds = idsOf(watched);
+            state.movies = new Map(items.map((item) => [item.movie.id, item.movie]));
             showStatus('');
-            if (!favorites.length) {
-                showEmpty('У вас пока нет избранных фильмов');
+            if (!items.length) {
+                showEmpty(list.empty);
                 return;
             }
-            grid.replaceChildren(...favorites.map((fav) => createMovieCard(fav.movie, { mode: 'favorites' })));
+            grid.replaceChildren(
+                ...items.map((item) =>
+                    createMovieCard(item.movie, {
+                        isFavorite: favoriteIds.has(item.movie.id),
+                        isWatched: watchedIds.has(item.movie.id),
+                    }),
+                ),
+            );
         } catch (error) {
             if (requestId === state.requestId) showStatus(error.message, true);
         }
     }
 
-    // --- Действия с избранным -------------------------------------------
-    async function toggleFavorite(button, movieId) {
-        const isFavorite = button.dataset.favorite === 'true';
+    // --- Действия со списками -------------------------------------------
+    async function toggleInList(button, movieId, list) {
+        const isActive = button.dataset.active === 'true';
         button.disabled = true;
         try {
-            if (isFavorite) await api.removeFavorite(movieId);
-            else await api.addFavorite(movieId);
-            setFavoriteState(button, !isFavorite);
+            if (isActive) await list.remove(movieId);
+            else await list.add(movieId);
+            list.setState(button, !isActive);
         } catch (error) {
-            if (error.status === 404 && isFavorite) setFavoriteState(button, false);
+            if (error.status === 404 && isActive) list.setState(button, false);
             else alert(error.message);
         } finally {
             button.disabled = false;
         }
     }
 
-    async function removeFavorite(button, movieId) {
+    /**
+     * Во вкладке списка снятая отметка убирает карточку из вкладки.
+     * Плашка «Отменить» возвращает фильм обратно — на случай случайного нажатия.
+     */
+    async function removeFromCurrentList(button, movieId, list) {
+        const card = button.closest('.movie-card');
+        const next = card.nextElementSibling;
         button.disabled = true;
         try {
-            await api.removeFavorite(movieId);
+            await list.remove(movieId);
         } catch (error) {
             if (error.status !== 404) {
                 alert(error.message);
@@ -135,8 +190,27 @@ export function initHome(root) {
                 return;
             }
         }
-        button.closest('.movie-card').remove();
-        if (!grid.children.length) showEmpty('У вас пока нет избранных фильмов');
+        button.disabled = false;
+        list.setState(button, false);
+        card.remove();
+        if (!grid.querySelector('.movie-card')) showEmpty(list.empty);
+
+        showToast(list.removed, {
+            actionLabel: 'Отменить',
+            onAction: async () => {
+                try {
+                    await list.add(movieId);
+                } catch (error) {
+                    alert(error.message);
+                    return;
+                }
+                list.setState(button, true);
+                if (!grid.contains(card)) {
+                    grid.querySelector('.empty-state')?.remove();
+                    grid.insertBefore(card, next && grid.contains(next) ? next : null);
+                }
+            },
+        });
     }
 
     // --- Обработчики событий (делегирование) ----------------------------
@@ -165,11 +239,17 @@ export function initHome(root) {
         const card = event.target.closest('.movie-card');
         if (!card) return;
         const movieId = Number(card.dataset.movieId);
-        const actionButton = event.target.closest('[data-action]');
+        const button = event.target.closest('[data-action]');
+        const action = button?.dataset.action;
 
-        if (actionButton?.dataset.action === 'toggle') toggleFavorite(actionButton, movieId);
-        else if (actionButton?.dataset.action === 'remove') removeFavorite(actionButton, movieId);
-        else openMovieModal(state.movies.get(movieId));
+        if (action in TOGGLE_ACTIONS) {
+            const listName = TOGGLE_ACTIONS[action];
+            const isActive = button.dataset.active === 'true';
+            if (listName === state.tab && isActive) removeFromCurrentList(button, movieId, LISTS[listName]);
+            else toggleInList(button, movieId, LISTS[listName]);
+        } else {
+            openMovieModal(state.movies.get(movieId));
+        }
     });
 
     grid.addEventListener('keydown', (event) => {

@@ -1,7 +1,8 @@
 # КиноСинтез — каталог фильмов
 
-Учебный MVP веб-приложения: каталог из 100 фильмов, сериалов, мультфильмов и аниме
-с поиском, фильтрами, карточкой фильма и личным избранным.
+Учебный MVP веб-приложения: каталог из 105 фильмов, сериалов, мультфильмов и аниме
+с поиском, фильтрами, карточкой фильма, личным избранным и списком просмотренных.
+Есть тёмная и светлая тема.
 
 **Стек:** Python 3.11 · FastAPI · SQLAlchemy 2.0 · PostgreSQL 15 · JWT · Docker Compose ·
 HTML/CSS/JavaScript (ES-модули) · nginx.
@@ -69,13 +70,16 @@ python scripts/fetch_posters.py
 │   │   ├── schemas.py        # Pydantic-схемы запросов и ответов
 │   │   ├── security.py       # bcrypt и JWT
 │   │   ├── dependencies.py   # зависимости FastAPI: сессия, CRUD, текущий пользователь
-│   │   ├── crud.py           # классы MovieCRUD, UserCRUD, FavoriteCRUD
+│   │   ├── crud.py           # MovieCRUD, UserCRUD, FavoriteCRUD, WatchedCRUD
 │   │   ├── seed.py           # загрузка каталога и демо-аккаунта
 │   │   └── routes/           # маршруты по сущностям
 │   │       ├── system.py     #   /, /health
 │   │       ├── auth.py       #   /register, /login, /me
 │   │       ├── movies.py     #   /movies
-│   │       └── favorites.py  #   /favorites
+│   │       ├── favorites.py  #   /favorites
+│   │       ├── watched.py    #   /watched
+│   │       ├── reviews.py    #   отзывы: /movies/{id}/reviews, /reviews/{id}
+│   │       └── users.py      #   профили /users/{логин}, /me/profile, /me/privacy, /me/avatar, /me/cover
 │   ├── data/movies.json      # исходные данные каталога
 │   ├── media/posters/        # постеры (не в Git)
 │   ├── scripts/fetch_posters.py
@@ -92,8 +96,9 @@ python scripts/fetch_posters.py
     │   ├── auth.js           # вход, регистрация, демо-вход
     │   ├── router.js         # hash-роутер (#home, #howto, ...)
     │   ├── nav.js            # бургер-меню
+    │   ├── theme.js          # тёмная / светлая тема
     │   ├── components/       # карточка фильма, модальное окно
-    │   └── views/home.js     # каталог, фильтры, избранное
+    │   └── views/            # home.js — каталог и списки, about.js — «Обо мне»
     └── assets/img/
 ```
 
@@ -111,6 +116,18 @@ python scripts/fetch_posters.py
 | GET    | `/favorites`            | Избранное                         | ✓   |
 | POST   | `/favorites`            | Добавить (`{"movie_id": 1}`)      | ✓   |
 | DELETE | `/favorites/{movie_id}` | Удалить                           | ✓   |
+| GET    | `/watched`              | Просмотренные                     | ✓   |
+| POST   | `/watched`              | Отметить (`{"movie_id": 1}`)      | ✓   |
+| DELETE | `/watched/{movie_id}`   | Снять отметку                     | ✓   |
+| GET    | `/movies/{id}/reviews`  | Отзывы о фильме                   |     |
+| POST   | `/movies/{id}/reviews`  | Оставить отзыв (`{"rating": 8, "text": "..."}`) | ✓ |
+| PATCH  | `/reviews/{id}`         | Изменить свой отзыв               | ✓   |
+| DELETE | `/reviews/{id}`         | Удалить свой отзыв                | ✓   |
+| GET    | `/users/{username}`     | Профиль (скрытое не отдаётся)     | ✓   |
+| PATCH  | `/me/profile`           | Имя, подпись, «о себе», цвет, жанры | ✓ |
+| PATCH  | `/me/privacy`           | Настройки приватности             | ✓   |
+| POST   | `/me/avatar`, `/me/cover` | Загрузить фото / обложку (JPG, PNG, WebP до 5 МБ) | ✓ |
+| DELETE | `/me/avatar`, `/me/cover` | Удалить фото / обложку          | ✓   |
 
 ## Разработка без Docker
 

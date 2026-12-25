@@ -15,7 +15,7 @@
     padding: 18px 0;
     position: sticky;
     top: 0;
-    background: rgba(10, 10, 10, 0.85);
+    background: rgba(var(--bg-rgb), 0.85);
     backdrop-filter: blur(12px);
     z-index: 100;
 }
@@ -58,7 +58,7 @@
 .btn-logout {
     background: transparent;
     color: var(--text-muted);
-    border: 1px solid rgba(255, 255, 255, 0.15);
+    border: 1px solid var(--border-strong);
     padding: 8px 16px;
     border-radius: 4px;
     font-family: inherit;
@@ -71,7 +71,7 @@
 .btn-logout:hover {
     border-color: var(--accent);
     color: var(--accent);
-    background: rgba(239, 83, 80, 0.08);
+    background: rgba(var(--accent-rgb), 0.08);
 }
 
 /* Главный экран */
@@ -145,7 +145,7 @@
 .btn-outline {
     background: transparent;
     color: var(--text-muted);
-    border: 1px solid rgba(255, 255, 255, 0.15);
+    border: 1px solid var(--border-strong);
     padding: 10px 18px;
     border-radius: 6px;
     font-family: inherit;
@@ -156,12 +156,12 @@
 }
 
 .btn-outline:hover:not(:disabled) {
-    border-color: rgba(255, 255, 255, 0.4);
+    border-color: var(--border-hover);
     color: var(--text-main);
 }
 
 .btn-outline.active {
-    background: rgba(239, 83, 80, 0.12);
+    background: rgba(var(--accent-rgb), 0.12);
     border-color: var(--accent);
     color: var(--accent);
     font-weight: 600;
@@ -213,7 +213,7 @@ main {
 footer {
     border-top: 1px solid var(--border);
     padding: 35px 24px;
-    background-color: #070707;
+    background-color: var(--footer-bg);
 }
 .footer-content {
     max-width: 1400px;
@@ -261,7 +261,7 @@ footer {
 .footer-content a {
     color: var(--text-muted);
     text-decoration: none;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+    border-bottom: 1px solid var(--border-strong);
     transition: color 0.2s ease, border-color 0.2s ease;
 }
 .footer-content a:hover {
@@ -304,7 +304,7 @@ footer {
     width: 40px;
     height: 40px;
     background: transparent;
-    border: 1px solid rgba(255, 255, 255, 0.15);
+    border: 1px solid var(--border-strong);
     border-radius: 6px;
     cursor: pointer;
     padding: 8px;
@@ -340,7 +340,7 @@ footer {
         flex-direction: column;
         gap: 0;
         padding: 16px 24px 24px 24px;
-        background: rgba(10, 10, 10, 0.98);
+        background: rgba(var(--bg-rgb), 0.98);
         border-right: 1px solid var(--border);
         z-index: 200;
         box-shadow: 4px 0 24px rgba(0, 0, 0, 0.6);
@@ -372,4 +372,31 @@ footer {
 #view > .movies-section:first-child {
     border-top: none;
     padding-top: 30px;
+}
+
+/* Правая часть навигации: тема + выход */
+.nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.btn-theme {
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border-radius: 4px;
+    border: 1px solid var(--border-strong);
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-theme:hover {
+    color: var(--text-main);
+    border-color: var(--text-muted);
 }

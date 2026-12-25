@@ -7,11 +7,11 @@
     align-items: center;
     justify-content: center;
     padding: 20px;
-    background: radial-gradient(circle at center, rgba(239, 83, 80, 0.06) 0%, rgba(10, 10, 10, 0.96) 70%);
+    background: radial-gradient(circle at center, rgba(var(--accent-rgb), 0.06) 0%, rgba(var(--bg-rgb), 0.96) 70%);
 }
 
 .auth-box {
-    background: rgba(18, 18, 18, 0.95);
+    background: var(--auth-box);
     backdrop-filter: blur(16px);
     padding: 40px 36px;
     border-radius: 12px;
@@ -81,8 +81,8 @@
 .auth-form input {
     width: 100%;
     padding: 13px 16px;
-    background: #0a0a0a;
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: var(--input-bg);
+    border: 1px solid var(--border-strong);
     border-radius: 6px;
     color: var(--text-main);
     font-family: inherit;
@@ -91,12 +91,12 @@
 }
 
 .auth-form input::placeholder {
-    color: #52525b;
+    color: var(--text-faint);
 }
 
 .auth-form input:focus {
     border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(239, 83, 80, 0.15);
+    box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.15);
     outline: none;
 }
 
@@ -162,7 +162,7 @@
     margin-top: 10px;
     background: transparent;
     color: var(--text-muted);
-    border: 1px dashed rgba(255, 255, 255, 0.2);
+    border: 1px dashed var(--border-hover);
     border-radius: 6px;
     font-family: inherit;
     font-size: 0.9rem;

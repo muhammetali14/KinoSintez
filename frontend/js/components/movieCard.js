@@ -1,11 +1,11 @@
-/** Карточка фильма — одна функция для каталога и для избранного. */
+/** Карточка фильма — одна функция для каталога и для личных списков. */
 
 import { mediaUrl } from '../api.js';
 import { el, formatRating } from '../dom.js';
 import { ICONS } from '../icons.js';
 
 export function setFavoriteState(button, isFavorite) {
-    button.dataset.favorite = String(isFavorite);
+    button.dataset.active = String(isFavorite);
     button.classList.toggle('is-fav', isFavorite);
     button.setAttribute('aria-pressed', String(isFavorite));
     button.innerHTML = isFavorite
@@ -13,11 +13,31 @@ export function setFavoriteState(button, isFavorite) {
         : `${ICONS.heartOutline} <span>В избранное</span>`;
 }
 
+export function setWatchedState(button, isWatched) {
+    button.dataset.active = String(isWatched);
+    button.classList.toggle('is-watched', isWatched);
+    button.setAttribute('aria-pressed', String(isWatched));
+    const label = isWatched ? 'Просмотрено — снять отметку' : 'Отметить как просмотренный';
+    button.setAttribute('aria-label', label);
+    button.title = label;
+    button.innerHTML = isWatched ? ICONS.watchedDone : ICONS.watched;
+}
+
+function actionButton(className, action) {
+    const button = el('button', className);
+    button.type = 'button';
+    button.dataset.action = action;
+    return button;
+}
+
 /**
+ * Одна и та же карточка в каталоге и в личных списках:
+ * на ней всегда две кнопки — «просмотрено» и «в избранное».
  * @param {object} movie — фильм из API
- * @param {{mode?: 'catalog'|'favorites', isFavorite?: boolean}} options
+ * @param {{isFavorite?: boolean, isWatched?: boolean, actions?: boolean}} [options]
+ *   actions: false — карточка-витрина без кнопок (страница «Обо мне»)
  */
-export function createMovieCard(movie, { mode = 'catalog', isFavorite = false } = {}) {
+export function createMovieCard(movie, { isFavorite = false, isWatched = false, actions: withActions = true } = {}) {
     const card = el('article', 'movie-card');
     card.dataset.movieId = movie.id;
     card.tabIndex = 0;
@@ -40,21 +60,43 @@ export function createMovieCard(movie, { mode = 'catalog', isFavorite = false } 
     );
 
     const footer = el('div', 'card-footer');
-    const button = el('button', 'btn-fav');
-    button.type = 'button';
-
-    if (mode === 'favorites') {
-        footer.append(el('span', 'movie-tag is-fav-tag', 'В избранном'));
-        button.classList.add('btn-remove');
-        button.dataset.action = 'remove';
-        button.innerHTML = `${ICONS.trash} <span>Удалить</span>`;
-    } else {
-        footer.append(el('span', 'movie-tag', movie.type || 'Фильм'));
-        button.dataset.action = 'toggle';
-        setFavoriteState(button, isFavorite);
+    footer.append(el('span', 'movie-tag', movie.type || 'Фильм'));
+    if (withActions) {
+        const actions = el('div', 'card-actions');
+        const watched = actionButton('btn-icon', 'toggle-watched');
+        setWatchedState(watched, isWatched);
+        const favorite = actionButton('btn-fav', 'toggle-favorite');
+        setFavoriteState(favorite, isFavorite);
+        actions.append(watched, favorite);
+        footer.append(actions);
     }
-    footer.append(button);
 
-    card.append(top, el('h3', 'movie-title', movie.title), footer);
+    const site = el('div', 'movie-site-rating');
+    setSiteRating(site, movie);
+
+    card.append(top, el('h3', 'movie-title', movie.title), site, footer);
     return card;
 }
+
+/** Строка «КиноСинтез 8.4 · 12» — оценка пользователей сайта. */
+function setSiteRating(node, movie) {
+    const votes = movie.site_votes || 0;
+    node.replaceChildren();
+    node.classList.toggle('is-empty', !votes);
+    if (!votes) {
+        // Строка остаётся и без оценок — так карточки в ряду одной высоты
+        node.append(el('span', 'site-label', 'КиноСинтез'), el('span', 'site-votes', 'нет оценок'));
+        node.title = 'Пользователи КиноСинтеза ещё не оценили';
+        return;
+    }
+    node.append(el('span', 'site-label', 'КиноСинтез'), el('b', '', formatRating(movie.site_rating)), el('span', 'site-votes', `· ${votes}`));
+    node.title = `Средняя оценка пользователей КиноСинтеза (${votes})`;
+}
+
+// Отзыв изменили в окне фильма — обновляем оценку на всех карточках этого фильма
+window.addEventListener('movie:rating', (event) => {
+    const movie = event.detail;
+    document.querySelectorAll(`.movie-card[data-movie-id="${movie.id}"] .movie-site-rating`).forEach((node) => {
+        setSiteRating(node, movie);
+    });
+});

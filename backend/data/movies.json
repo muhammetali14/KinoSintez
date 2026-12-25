@@ -1298,5 +1298,70 @@
     "actors": "Аугуст Диль, Юлия Снигирь, Евгений Цыганов",
     "imdb_rating": 8.0,
     "type": "Фильм"
+  },
+  {
+    "id": 107,
+    "title": "Новый Человек-паук",
+    "description": "Школьник Питер Паркер получает суперспособности после укуса паука и пытается разгадать тайну исчезновения своих родителей.",
+    "release_year": 2012,
+    "rating": 7.5,
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BMjMyOTM4MDMxNV5BMl5BanBnXkFtZTcwNjIyNzExOA@@._V1_.jpg",
+    "duration_minutes": 136,
+    "genre": "Фантастика, Боевик, Приключения",
+    "actors": "Эндрю Гарфилд, Эмма Стоун, Рис Иванс",
+    "imdb_rating": 6.9,
+    "type": "Фильм"
+  },
+  {
+    "id": 108,
+    "title": "Живая сталь",
+    "description": "Бывший боксёр и его сын собирают из запчастей робота и выводят его на ринг, где сражаются стальные гиганты.",
+    "release_year": 2011,
+    "rating": 7.9,
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BMjEzMzEzNjg0N15BMl5BanBnXkFtZTcwMzg4NDk0Ng@@._V1_.jpg",
+    "duration_minutes": 127,
+    "genre": "Фантастика, Боевик, Драма",
+    "actors": "Хью Джекман, Дакота Гойо, Эванджелин Лилли",
+    "imdb_rating": 7.1,
+    "type": "Фильм"
+  },
+  {
+    "id": 109,
+    "title": "До встречи с тобой",
+    "description": "Жизнерадостная Лу устраивается сиделкой к молодому мужчине, прикованному к инвалидному креслу, и меняет его взгляд на жизнь.",
+    "release_year": 2016,
+    "rating": 7.9,
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BMTQ2NjE4NDE2NV5BMl5BanBnXkFtZTgwOTcwNDE5NzE@._V1_.jpg",
+    "duration_minutes": 110,
+    "genre": "Драма, Мелодрама",
+    "actors": "Эмилия Кларк, Сэм Клафлин, Дженна Коулман",
+    "imdb_rating": 7.4,
+    "type": "Фильм"
+  },
+  {
+    "id": 110,
+    "title": "Человек-паук: Через вселенные",
+    "description": "Подросток Майлз Моралес становится Человеком-пауком и встречает героев из параллельных вселенных.",
+    "release_year": 2018,
+    "rating": 8.2,
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BMjMwNDkxMTgzOF5BMl5BanBnXkFtZTgwNTkwNTQ3NjM@._V1_.jpg",
+    "duration_minutes": 117,
+    "genre": "Мультфильм, Фантастика, Боевик",
+    "actors": "Шамеик Мур, Хейли Стайнфелд, Махершала Али",
+    "imdb_rating": 8.4,
+    "type": "Мультфильм"
+  },
+  {
+    "id": 111,
+    "title": "Человек-паук: Паутина вселенных",
+    "description": "Майлз Моралес отправляется в мультивселенную и сталкивается с целым отрядом Людей-пауков.",
+    "release_year": 2023,
+    "rating": 8.1,
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BNThiZjA3MjItZGY5Ni00ZmJhLWEwN2EtOTBlYTA4Y2E0M2ZmXkEyXkFqcGc@._V1_.jpg",
+    "duration_minutes": 140,
+    "genre": "Мультфильм, Фантастика, Боевик",
+    "actors": "Шамеик Мур, Хейли Стайнфелд, Оскар Айзек",
+    "imdb_rating": 8.5,
+    "type": "Мультфильм"
   }
 ]

@@ -9,8 +9,8 @@
 
 .movie-card {
     position: relative;
-    background: linear-gradient(145deg, #161616 0%, #0e0e0e 100%);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: linear-gradient(145deg, var(--card-a) 0%, var(--card-b) 100%);
+    border: 1px solid var(--border);
     border-radius: 10px;
     padding: 24px;
     display: flex;
@@ -36,8 +36,8 @@
 
 .movie-card:hover {
     transform: translateY(-6px);
-    border-color: rgba(239, 83, 80, 0.45);
-    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.6), 0 0 20px rgba(239, 83, 80, 0.12);
+    border-color: rgba(var(--accent-rgb), 0.45);
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.6), 0 0 20px rgba(var(--accent-rgb), 0.12);
 }
 
 .movie-card:hover::before {
@@ -55,7 +55,7 @@
     font-size: 0.85rem;
     font-weight: 500;
     color: var(--text-muted);
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--tint-2);
     padding: 4px 10px;
     border-radius: 4px;
 }
@@ -64,8 +64,8 @@
     font-size: 0.85rem;
     font-weight: 700;
     color: var(--accent);
-    background: rgba(239, 83, 80, 0.12);
-    border: 1px solid rgba(239, 83, 80, 0.25);
+    background: rgba(var(--accent-rgb), 0.12);
+    border: 1px solid rgba(var(--accent-rgb), 0.25);
     padding: 4px 10px;
     border-radius: 4px;
 }
@@ -81,7 +81,7 @@
     justify-content: space-between;
     align-items: center;
     padding-top: 14px;
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    border-top: 1px solid var(--tint-2);
     gap: 10px;
 }
 .movie-tag {
@@ -93,13 +93,10 @@
     overflow: hidden;
     text-overflow: ellipsis;
 }
-.movie-tag.is-fav-tag {
-    color: var(--success);
-}
 /* Кнопка добавления/удаления из избранного */
 .btn-fav {
-    background: rgba(239, 83, 80, 0.06);
-    border: 1px solid rgba(239, 83, 80, 0.35);
+    background: rgba(var(--accent-rgb), 0.06);
+    border: 1px solid rgba(var(--accent-rgb), 0.35);
     color: var(--accent);
     padding: 6px 12px;
     border-radius: 5px;
@@ -114,7 +111,7 @@
     white-space: nowrap;
 }
 .btn-fav:hover:not(:disabled) {
-    background: rgba(239, 83, 80, 0.16);
+    background: rgba(var(--accent-rgb), 0.16);
     border-color: var(--accent);
 }
 .btn-fav.is-fav {
@@ -126,10 +123,6 @@
     background: rgba(16, 185, 129, 0.18);
     border-color: var(--success);
 }
-.btn-fav.btn-remove:hover:not(:disabled) {
-    background: var(--accent);
-    color: #ffffff;
-}
 .btn-fav:disabled {
     opacity: 0.5;
     cursor: not-allowed;
@@ -139,7 +132,7 @@
     text-align: center;
     padding: 50px 20px;
     color: var(--text-muted);
-    background: rgba(255, 255, 255, 0.02);
+    background: var(--tint-1);
     border: 1px dashed var(--border);
     border-radius: 10px;
 }
@@ -151,8 +144,8 @@
 }
 .status-text.error {
     color: var(--accent);
-    background: rgba(239, 83, 80, 0.08);
-    border: 1px solid rgba(239, 83, 80, 0.25);
+    background: rgba(var(--accent-rgb), 0.08);
+    border: 1px solid rgba(var(--accent-rgb), 0.25);
     border-radius: 6px;
 }
 
@@ -166,7 +159,7 @@
     align-items: center;
     margin-bottom: 28px;
     padding: 16px;
-    background: rgba(255, 255, 255, 0.02);
+    background: var(--tint-1);
     border: 1px solid var(--border);
     border-radius: 10px;
 }
@@ -183,8 +176,8 @@
 .filters-bar select {
     width: 100%;
     padding: 10px 14px;
-    background: #0a0a0a;
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: var(--input-bg);
+    border: 1px solid var(--border-strong);
     border-radius: 6px;
     color: var(--text-main);
     font-family: inherit;
@@ -193,13 +186,13 @@
 }
 
 .filters-bar input::placeholder {
-    color: #52525b;
+    color: var(--text-faint);
 }
 
 .filters-bar input:focus,
 .filters-bar select:focus {
     border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(239, 83, 80, 0.15);
+    box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.15);
     outline: none;
 }
 
@@ -231,7 +224,7 @@
 }
 /* Тёмные нативные стрелочки у поля "Год" */
 .filters-bar input[type="number"] {
-    color-scheme: dark;
+    color-scheme: var(--scheme);
 }
 
 /* ==========================================
@@ -245,8 +238,8 @@
 }
 
 .type-btn {
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: var(--tint-2);
+    border: 1px solid var(--border-strong);
     color: var(--text-muted);
     padding: 8px 18px;
     border-radius: 20px;
@@ -259,12 +252,12 @@
 }
 
 .type-btn:hover {
-    border-color: rgba(255, 255, 255, 0.3);
+    border-color: var(--border-hover);
     color: var(--text-main);
 }
 
 .type-btn.active {
-    background: rgba(239, 83, 80, 0.15);
+    background: rgba(var(--accent-rgb), 0.15);
     border-color: var(--accent);
     color: var(--accent);
     font-weight: 600;
@@ -281,6 +274,78 @@
     object-fit: cover;
     border-radius: 8px;
     margin-bottom: 14px;
-    background: #0a0a0a;
+    background: var(--input-bg);
     display: block;
+}
+
+/* Кнопки действий на карточке: «просмотрено» (иконка) + «в избранное» */
+.card-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn-icon {
+    width: 30px;
+    height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border-radius: 5px;
+    border: 1px solid var(--border-strong);
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-icon:hover:not(:disabled) {
+    color: var(--text-main);
+    border-color: var(--text-muted);
+}
+
+.btn-icon.is-watched {
+    color: var(--watched);
+    border-color: var(--watched);
+    background: var(--watched-bg);
+}
+
+.btn-icon:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Плашка «Фильм убран … · Отменить» */
+.toast {
+    position: fixed;
+    left: 50%;
+    bottom: 28px;
+    transform: translateX(-50%);
+    z-index: 1500;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 12px 14px 12px 18px;
+    border-radius: 8px;
+    background: var(--toast-bg);
+    color: var(--toast-text);
+    font-size: 0.9rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    animation: toast-in 0.2s ease;
+}
+
+.toast-action {
+    background: transparent;
+    border: none;
+    color: var(--toast-action);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 4px 6px;
+}
+
+@keyframes toast-in {
+    from { opacity: 0; transform: translate(-50%, 10px); }
+    to { opacity: 1; transform: translate(-50%, 0); }
 }

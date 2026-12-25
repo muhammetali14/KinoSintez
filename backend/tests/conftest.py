@@ -1,11 +1,14 @@
 """Тесты запускаются на отдельной БД PostgreSQL (TEST_DATABASE_URL)."""
 
 import os
+import tempfile
 
 os.environ["DATABASE_URL"] = os.getenv(
     "TEST_DATABASE_URL", "postgresql://movie_user:movie_pass@localhost:5432/movie_test"
 )
 os.environ.setdefault("SECRET_KEY", "test-secret")
+# Загруженные в тестах картинки складываются во временную папку, а не в media проекта.
+os.environ["MEDIA_DIR"] = tempfile.mkdtemp(prefix="kinosintez-media-")
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402

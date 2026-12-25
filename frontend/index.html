@@ -6,11 +6,21 @@
     <meta name="description" content="КиноСинтез — каталог фильмов, сериалов, мультфильмов и аниме с избранным">
     <title>КиноСинтез — Каталог фильмов</title>
 
+    <!-- Тема ставится до загрузки стилей, чтобы страница не «мигала» -->
+    <script>
+        try {
+            var saved = localStorage.getItem('kinosintez-theme');
+            var light = saved ? saved === 'light' : matchMedia('(prefers-color-scheme: light)').matches;
+            if (light) document.documentElement.dataset.theme = 'light';
+        } catch (e) { /* тема по умолчанию — тёмная */ }
+    </script>
+
     <link rel="stylesheet" href="css/base.css">
     <link rel="stylesheet" href="css/layout.css">
     <link rel="stylesheet" href="css/auth.css">
     <link rel="stylesheet" href="css/catalog.css">
     <link rel="stylesheet" href="css/modal.css">
+    <link rel="stylesheet" href="css/reviews.css">
     <link rel="stylesheet" href="css/pages.css">
 
     <!-- Вся логика — в ES-модулях папки js/, точка входа js/main.js -->
@@ -118,7 +128,11 @@
                 <!-- Пункты меню строит js/router.js из списка разделов в js/config.js -->
                 <div class="nav-links" id="nav-links"></div>
 
-                <button type="button" id="logout-btn" class="btn-logout">Выйти</button>
+                <div class="nav-actions">
+                    <a id="profile-link" class="btn-profile" href="#" hidden></a>
+                    <button type="button" id="theme-btn" class="btn-theme" aria-label="Сменить тему"></button>
+                    <button type="button" id="logout-btn" class="btn-logout">Выйти</button>
+                </div>
             </div>
         </nav>
 
@@ -149,7 +163,9 @@
 
             <div class="modal-layout">
                 <div class="modal-poster-wrap">
-                    <img class="modal-poster" data-field="poster" src="" alt="" hidden>
+                    <button type="button" class="modal-poster-btn" data-open-lightbox aria-label="Открыть постер во весь экран">
+                        <img class="modal-poster" data-field="poster" src="" alt="" hidden>
+                    </button>
                 </div>
                 <div class="modal-info">
                     <div class="modal-header">
@@ -157,6 +173,10 @@
                         <div class="modal-meta" data-field="meta"></div>
                     </div>
                     <div class="modal-ratings">
+                        <span class="rating-badge site" title="Средняя оценка пользователей КиноСинтеза">
+                            КиноСинтез: <strong data-field="site-rating"></strong>
+                            <small data-field="site-votes"></small>
+                        </span>
                         <a class="rating-badge" data-link="kinopoisk" href="#" target="_blank" rel="noopener" title="Открыть на Кинопоиске">
                             Кинопоиск: <strong data-field="rating"></strong>
                         </a>
@@ -176,9 +196,27 @@
                         <a data-link="imdb" href="#" target="_blank" rel="noopener">IMDb</a> ·
                         <a data-link="kinopoisk" href="#" target="_blank" rel="noopener">Кинопоиск</a>
                     </p>
+                    <section class="reviews" data-reviews aria-labelledby="reviews-title">
+                        <div class="reviews-head">
+                            <h3 id="reviews-title">Отзывы</h3>
+                            <span class="reviews-count" data-reviews-count></span>
+                        </div>
+                        <div data-review-own></div>
+                        <div class="reviews-list" data-reviews-list></div>
+                    </section>
                 </div>
             </div>
         </div>
+    </div>
+    <!-- ========== Постер во весь экран (лайтбокс) ========== -->
+    <div id="poster-lightbox" class="lightbox" hidden>
+        <button type="button" class="lightbox-close" data-close-lightbox aria-label="Закрыть постер">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+        </button>
+        <img class="lightbox-img" src="" alt="">
     </div>
 </body>
 </html>

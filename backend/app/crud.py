@@ -6,11 +6,11 @@
 
 from dataclasses import dataclass
 
-from sqlalchemy import or_, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.models import Favorite, Movie, User
+from app.models import Favorite, Movie, Review, User, Watched
 from app.security import hash_password
 
 
@@ -80,20 +80,28 @@ class UserCRUD(BaseCRUD):
         return user
 
 
-class FavoriteCRUD(BaseCRUD):
-    """Избранное пользователя."""
+class UserListCRUD(BaseCRUD):
+    """Общая логика личных списков пользователя (избранное, просмотренные).
 
-    def get(self, user_id: int, movie_id: int) -> Favorite | None:
-        return self.db.get(Favorite, {"user_id": user_id, "movie_id": movie_id})
+    Наследник задаёт модель связи «пользователь — фильм» и поле с датой добавления.
+    """
 
-    def list(self, user_id: int) -> list[Favorite]:
+    model: type[Favorite] | type[Watched]
+    date_field: str
+
+    def get(self, user_id: int, movie_id: int):
+        return self.db.get(self.model, {"user_id": user_id, "movie_id": movie_id})
+
+    def list(self, user_id: int) -> list:
         query = (
-            select(Favorite).where(Favorite.user_id == user_id).order_by(Favorite.added_at.desc())
+            select(self.model)
+            .where(self.model.user_id == user_id)
+            .order_by(getattr(self.model, self.date_field).desc())
         )
         return list(self.db.scalars(query).unique())
 
-    def add(self, user_id: int, movie_id: int) -> tuple[Favorite, bool]:
-        """Добавляет фильм в избранное.
+    def add(self, user_id: int, movie_id: int) -> tuple[Favorite | Watched, bool]:
+        """Добавляет фильм в список.
 
         Возвращает запись и признак того, была ли она создана сейчас
         (повторное добавление не создаёт дубль).
@@ -102,17 +110,83 @@ class FavoriteCRUD(BaseCRUD):
         if existing is not None:
             return existing, False
 
-        favorite = Favorite(user_id=user_id, movie_id=movie_id)
-        self.db.add(favorite)
+        item = self.model(user_id=user_id, movie_id=movie_id)
+        self.db.add(item)
         self.db.commit()
-        self.db.refresh(favorite)
-        return favorite, True
+        self.db.refresh(item)
+        return item, True
 
     def remove(self, user_id: int, movie_id: int) -> bool:
-        """Удаляет фильм из избранного. Возвращает ``False``, если записи не было."""
-        favorite = self.get(user_id, movie_id)
-        if favorite is None:
+        """Удаляет фильм из списка. Возвращает ``False``, если записи не было."""
+        item = self.get(user_id, movie_id)
+        if item is None:
             return False
-        self.db.delete(favorite)
+        self.db.delete(item)
         self.db.commit()
         return True
+
+
+class FavoriteCRUD(UserListCRUD):
+    """Избранное пользователя."""
+
+    model = Favorite
+    date_field = "added_at"
+
+
+class WatchedCRUD(UserListCRUD):
+    """Просмотренные фильмы пользователя."""
+
+    model = Watched
+    date_field = "watched_at"
+
+
+class ReviewCRUD(BaseCRUD):
+    """Публичные отзывы: один отзыв пользователя на фильм."""
+
+    def get(self, review_id: int) -> Review | None:
+        return self.db.get(Review, review_id)
+
+    def get_by_user_movie(self, user_id: int, movie_id: int) -> Review | None:
+        query = select(Review).where(Review.user_id == user_id, Review.movie_id == movie_id)
+        return self.db.scalars(query).first()
+
+    def list_for_movie(self, movie_id: int) -> list[Review]:
+        query = select(Review).where(Review.movie_id == movie_id).order_by(Review.created_at.desc())
+        return list(self.db.scalars(query).unique())
+
+    def list_for_user(self, user_id: int) -> list[Review]:
+        query = select(Review).where(Review.user_id == user_id).order_by(Review.created_at.desc())
+        return list(self.db.scalars(query).unique())
+
+    def create(self, user_id: int, movie_id: int, rating: int, text: str | None) -> Review:
+        review = Review(user_id=user_id, movie_id=movie_id, rating=rating, text=text)
+        self.db.add(review)
+        self.db.commit()
+        self.db.refresh(review)
+        return review
+
+    def update(self, review: Review, changes: dict) -> Review:
+        for field, value in changes.items():
+            setattr(review, field, value)
+        review.updated_at = func.now()
+        self.db.commit()
+        self.db.refresh(review)
+        return review
+
+    def delete(self, review: Review) -> None:
+        self.db.delete(review)
+        self.db.commit()
+
+    def summary(self, movie_ids: list[int]) -> dict[int, tuple[float, int]]:
+        """Средняя оценка и число отзывов для каждого фильма из списка."""
+        if not movie_ids:
+            return {}
+        query = (
+            select(Review.movie_id, func.avg(Review.rating), func.count(Review.id))
+            .where(Review.movie_id.in_(movie_ids))
+            .group_by(Review.movie_id)
+        )
+        return {
+            movie_id: (round(float(avg), 1), count)
+            for movie_id, avg, count in self.db.execute(query)
+        }

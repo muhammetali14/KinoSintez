@@ -4,7 +4,7 @@
 .modal-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(5, 5, 5, 0.85);
+    background: var(--overlay);
     backdrop-filter: blur(8px);
     z-index: 1000;
     display: flex;
@@ -13,8 +13,8 @@
     padding: 20px;
 }
 .modal-content {
-    background: #121212;
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
     border-radius: 12px;
     padding: 36px;
     width: 100%;
@@ -36,7 +36,7 @@
     width: 34px;
     height: 34px;
     border-radius: 6px;
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--tint-2);
     border: 1px solid var(--border);
     color: var(--text-muted);
     display: flex;
@@ -48,7 +48,7 @@
 .close-modal:hover {
     color: var(--accent);
     border-color: var(--accent);
-    background: rgba(239, 83, 80, 0.1);
+    background: rgba(var(--accent-rgb), 0.1);
 }
 .modal-header h2 {
     margin: 0 36px 8px 0;
@@ -68,7 +68,7 @@
     margin-bottom: 24px;
 }
 .rating-badge {
-    background: rgba(255, 255, 255, 0.04);
+    background: var(--tint-2);
     border: 1px solid var(--border);
     padding: 8px 14px;
     border-radius: 6px;
@@ -81,15 +81,15 @@
     color: var(--accent);
 }
 .rating-badge.imdb strong {
-    color: #f5c518;
+    color: var(--imdb);
 }
 .modal-body {
-    color: #d4d4d8;
+    color: var(--text-soft);
     font-size: 0.95rem;
     line-height: 1.7;
 }
 .modal-description-box {
-    background: #0a0a0a;
+    background: var(--input-bg);
     padding: 18px 20px;
     border-radius: 8px;
     margin-top: 16px;
@@ -111,12 +111,12 @@ a.rating-badge {
 
 a.rating-badge:hover {
     border-color: var(--accent);
-    background: rgba(239, 83, 80, 0.08);
+    background: rgba(var(--accent-rgb), 0.08);
     transform: translateY(-1px);
 }
 
 a.rating-badge.imdb:hover {
-    border-color: #f5c518;
+    border-color: var(--imdb);
     background: rgba(245, 197, 24, 0.08);
 }
 
@@ -148,7 +148,7 @@ a.rating-badge.imdb:hover {
     object-fit: contain;
     border-radius: 10px;
     margin-bottom: 20px;
-    background: #0a0a0a;
+    background: var(--input-bg);
     display: block;
 }
 /* ==========================================
@@ -178,7 +178,7 @@ a.rating-badge.imdb:hover {
     border-radius: 10px;
     margin: 0;
     display: block;
-    background: #0a0a0a;
+    background: var(--input-bg);
 }
 
 .modal-info {
@@ -193,4 +193,63 @@ a.rating-badge.imdb:hover {
         max-width: 240px;
         margin: 0 auto;
     }
+}
+
+/* ==========================================
+   ПОСТЕР ВО ВЕСЬ ЭКРАН (ЛАЙТБОКС)
+   ========================================== */
+.modal-poster-btn {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: none;
+    background: none;
+    border-radius: 10px;
+    cursor: zoom-in;
+}
+
+.modal-poster-btn:hover .modal-poster {
+    filter: brightness(1.08);
+}
+
+.lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(0, 0, 0, 0.92);
+    cursor: zoom-out;
+    animation: modalFadeIn 0.2s ease;
+}
+
+.lightbox-img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: 8px;
+    box-shadow: 0 25px 80px rgba(0, 0, 0, 0.9);
+}
+
+.lightbox-close {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: var(--border);
+    color: #ffffff;
+    cursor: pointer;
+}
+
+.lightbox-close:hover {
+    border-color: var(--accent);
+    color: var(--accent);
 }
