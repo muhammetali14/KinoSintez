@@ -1,6 +1,7 @@
 """Оформление профиля: имя, подпись, цвет, жанры, фото и обложка."""
 
 from io import BytesIO
+from pathlib import Path
 
 from PIL import Image
 
@@ -59,20 +60,50 @@ def test_upload_and_remove_avatar(client, auth):
     response = client.post("/me/avatar", files=files, headers=auth)
     assert response.status_code == 200
     url = response.json()["avatar_url"]
-    assert url.startswith("avatars/") and url.endswith(".jpg")
+    assert url.startswith("/images/") and url.endswith(".jpg")  # картинка в базе
 
-    saved = client.get(f"/media/{url}")
-    assert saved.status_code == 200
+    saved = client.get(url)
+    assert saved.status_code == 200 and saved.headers["content-type"] == "image/jpeg"
+    assert "immutable" in saved.headers["cache-control"]
     assert Image.open(BytesIO(saved.content)).size == (400, 400)  # обрезано до квадрата
 
+    # Новое фото — новый адрес, старое удаляется из базы
+    newer = client.post("/me/avatar", files=files, headers=auth).json()["avatar_url"]
+    assert newer != url and client.get(url).status_code == 404
+
     assert client.delete("/me/avatar", headers=auth).json()["avatar_url"] is None
-    assert client.get(f"/media/{url}").status_code == 404  # старый файл удалён
+    assert client.get(newer).status_code == 404
+    assert client.get("/images/../etc.jpg").status_code == 404
+    assert client.get("/images/" + "0" * 32 + ".jpg").status_code == 404
 
 
 def test_upload_cover_size(client, auth):
     files = {"file": ("cover.jpg", picture((3000, 1000), "JPEG"), "image/jpeg")}
     url = client.post("/me/cover", files=files, headers=auth).json()["cover_url"]
-    assert Image.open(BytesIO(client.get(f"/media/{url}").content)).size == (1600, 500)
+    assert Image.open(BytesIO(client.get(url).content)).size == (1600, 500)
+
+
+def test_old_media_files_move_to_db(client):
+    """Фото, загруженное старой версией (файлом в media), при запуске переезжает в базу."""
+    from app.config import settings
+    from app.database import SessionLocal
+    from app.images import import_media_files
+    from app.models import User
+
+    folder = Path(settings.media_dir) / "avatars"
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "old.jpg").write_bytes(picture(fmt="JPEG"))
+    with SessionLocal() as db:
+        user = User(username="olduser", email="old@example.com", password_hash="x")
+        user.avatar_url = "avatars/old.jpg"
+        user.cover_url = "covers/missing.jpg"  # файла нет — адрес не трогаем
+        db.add(user)
+        db.commit()
+        import_media_files(db)
+        db.refresh(user)
+        url, cover = user.avatar_url, user.cover_url
+    assert url.startswith("/images/") and cover == "covers/missing.jpg"
+    assert client.get(url).status_code == 200
 
 
 def test_upload_rejects_bad_files(client, auth):

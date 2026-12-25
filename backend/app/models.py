@@ -9,6 +9,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     Index,
+    LargeBinary,
     Numeric,
     String,
     Text,
@@ -206,3 +207,24 @@ class Review(Base):
 
     user: Mapped[User] = relationship(back_populates="reviews", lazy="joined")
     movie: Mapped[Movie] = relationship(back_populates="reviews", lazy="joined")
+
+
+class StoredImage(Base):
+    """Фото профиля или обложка, сохранённые прямо в базе.
+
+    На бесплатном хостинге диск сервера временный: файлы стираются при перезапуске.
+    База постоянная, поэтому картинки пользователей лежат здесь, а не в папке media.
+    """
+
+    __tablename__ = "images"
+
+    # Случайный ключ вместо номера: по адресу нельзя перебрать чужие картинки.
+    id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    kind: Mapped[str] = mapped_column(String(10), nullable=False)
+    data: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )

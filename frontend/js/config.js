@@ -3,8 +3,19 @@
  * а не разбросано по коду.
  */
 
-/** Адрес backend. Для другого сервера задайте window.KS_API_URL до загрузки модулей. */
-export const API_URL = (window.KS_API_URL || 'http://localhost:8000').replace(/\/$/, '');
+/** Адрес backend в интернете (сервис kinosintez-api на Render.com). */
+export const PRODUCTION_API_URL = 'https://kinosintez-api.onrender.com';
+
+/** Сайт открыт на своём компьютере (разработка) — тогда backend тоже локальный. */
+export const IS_LOCAL = ['localhost', '127.0.0.1', ''].includes(window.location.hostname);
+
+/**
+ * Адрес backend: локально — http://localhost:8000, в интернете — PRODUCTION_API_URL.
+ * Для другого сервера задайте window.KS_API_URL до загрузки модулей.
+ */
+export const API_URL = (
+    window.KS_API_URL || (IS_LOCAL ? 'http://localhost:8000' : PRODUCTION_API_URL)
+).replace(/\/$/, '');
 
 /** Сколько живёт сессия на клиенте (совпадает со сроком JWT на сервере). */
 export const SESSION_TTL_MS = 3 * 24 * 60 * 60 * 1000;

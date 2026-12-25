@@ -6,6 +6,7 @@
 
 from functools import lru_cache
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -35,6 +36,14 @@ class Settings(BaseSettings):
     # Прокси только для запросов к TMDB (например, локальный прокси VPN-приложения):
     # http://host.docker.internal:10809 или socks5://host.docker.internal:10808
     tmdb_proxy: str = ""
+
+    @field_validator("database_url")
+    @classmethod
+    def _postgresql_scheme(cls, value: str) -> str:
+        """Некоторые хостинги дают адрес вида postgres://, а SQLAlchemy ждёт postgresql://."""
+        if value.startswith("postgres://"):
+            return "postgresql://" + value.removeprefix("postgres://")
+        return value
 
     demo_enabled: bool = True
     demo_username: str = "demo"

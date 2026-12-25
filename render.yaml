@@ -1,0 +1,21 @@
+# Blueprint для Render.com: бесплатный backend «КиноСинтез».
+# Render → New → Blueprint → выбрать этот репозиторий.
+# База данных — на Neon.tech (бесплатно, без срока), её адрес вводится вручную.
+services:
+  - type: web
+    name: kinosintez-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    rootDir: backend          # Dockerfile и код backend лежат здесь
+    branch: main
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL     # строка подключения из Neon (вводится при создании)
+        sync: false
+      - key: TMDB_API_TOKEN   # API Read Access Token из TMDB (вводится при создании)
+        sync: false
+      - key: SECRET_KEY       # ключ подписи JWT: Render придумает случайный сам
+        generateValue: true
+      - key: CORS_ORIGINS     # с каких сайтов можно обращаться к API
+        value: '["https://muhammetali14.github.io"]'

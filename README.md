@@ -185,8 +185,30 @@ pytest
 
 Workflow `.github/workflows/pages.yml` публикует папку `frontend` на GitHub Pages.
 В настройках репозитория выберите **Settings → Pages → Source: GitHub Actions**.
-Опубликованная страница обращается к API по адресу из `frontend/js/config.js`
-(по умолчанию `http://localhost:8000`), поэтому для работы нужен запущенный backend.
+Опубликованная страница обращается к backend в интернете (`PRODUCTION_API_URL`
+в `frontend/js/config.js`), а открытая локально — к `http://localhost:8000`.
+
+## Сайт в интернете (бесплатно)
+
+| Часть | Где | Цена |
+|---|---|---|
+| Сайт (папка `frontend`) | GitHub Pages | 0 ₽ |
+| Backend | Render.com, файл `render.yaml` | 0 ₽ |
+| База данных | Neon.tech | 0 ₽ |
+
+1. **Neon.tech**: создать проект и скопировать строку подключения (`postgresql://...`).
+2. **Render.com**: New → Blueprint → этот репозиторий. Render прочитает `render.yaml`
+   и попросит ввести `DATABASE_URL` (строка из Neon) и `TMDB_API_TOKEN`.
+   `SECRET_KEY` Render создаст сам. При первом запуске backend создаст таблицы и каталог.
+3. Адрес backend прописан в `frontend/js/config.js` (`PRODUCTION_API_URL`).
+   Если Render выдал другой адрес, поменяйте его там.
+
+Особенности бесплатного тарифа:
+
+- backend засыпает, если к нему 15 минут нет запросов; первый запрос после паузы ждёт
+  примерно минуту, и сайт показывает плашку «Сервер просыпается…»;
+- диск сервера временный, поэтому фото профилей хранятся в базе (таблица `images`),
+  а кеш постеров TMDB при перезапуске просто скачивается заново.
 
 ## Автор
 

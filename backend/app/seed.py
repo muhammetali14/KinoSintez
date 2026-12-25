@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.crud import UserCRUD
+from app.images import import_media_files
 from app.models import CONTENT_TYPES_SQL, Movie
 
 logger = logging.getLogger(__name__)
@@ -88,5 +89,6 @@ def upgrade_schema(db: Session) -> None:
 
 def seed_database(db: Session) -> None:
     upgrade_schema(db)
+    import_media_files(db)
     seed_movies(db)
     seed_demo_user(db)

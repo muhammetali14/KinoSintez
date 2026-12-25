@@ -3,7 +3,17 @@
 Каждый модуль объявляет свой ``router``; ``main.py`` подключает их все из ``routers``.
 """
 
-from app.routes import auth, favorites, movies, reviews, system, tmdb_images, users, watched
+from app.routes import (
+    auth,
+    favorites,
+    movies,
+    reviews,
+    system,
+    tmdb_images,
+    user_images,
+    users,
+    watched,
+)
 
 routers = (
     system.router,
@@ -14,6 +24,7 @@ routers = (
     watched.router,
     reviews.router,
     tmdb_images.router,
+    user_images.router,
 )
 
 __all__ = ["routers"]

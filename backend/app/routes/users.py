@@ -65,7 +65,7 @@ async def upload_image(
     data = await file.read(MAX_UPLOAD_BYTES + 1)
     field, folder = IMAGE_FIELDS[kind]
     try:
-        path = save_image(data, folder, user.id)
+        path = save_image(users.db, data, folder, user.id)
     except ImageError as exc:
         code = (
             status.HTTP_413_REQUEST_ENTITY_TOO_LARGE
@@ -73,7 +73,7 @@ async def upload_image(
             else status.HTTP_422_UNPROCESSABLE_ENTITY
         )
         raise HTTPException(code, str(exc)) from exc
-    delete_image(getattr(user, field))
+    delete_image(users.db, getattr(user, field))
     setattr(user, field, path)
     users.db.commit()
     users.db.refresh(user)
@@ -83,7 +83,7 @@ async def upload_image(
 @router.delete("/me/{kind}", response_model=UserResponse)
 def remove_image(kind: Literal["avatar", "cover"], user: CurrentUser, users: Users) -> UserResponse:
     field, _ = IMAGE_FIELDS[kind]
-    delete_image(getattr(user, field))
+    delete_image(users.db, getattr(user, field))
     setattr(user, field, None)
     users.db.commit()
     users.db.refresh(user)

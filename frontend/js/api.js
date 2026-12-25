@@ -3,7 +3,7 @@
  * токен, разбор ошибок и реакция на 401 обрабатываются здесь один раз.
  */
 
-import { API_URL, FIELD_HINTS } from './config.js';
+import { API_URL, FIELD_HINTS, IS_LOCAL } from './config.js';
 import { clearSession, getToken } from './session.js';
 
 export class ApiError extends Error {
@@ -14,8 +14,72 @@ export class ApiError extends Error {
     }
 }
 
-const SERVER_DOWN_MESSAGE =
-    'Сервер недоступен. Запустите backend (docker compose up -d) и обновите страницу.';
+const SERVER_DOWN_MESSAGE = IS_LOCAL
+    ? 'Сервер недоступен. Запустите backend (docker compose up -d) и обновите страницу.'
+    : 'Сервер не отвечает. Проверьте интернет и обновите страницу через минуту.';
+
+/*
+ * Бесплатный хостинг усыпляет сервер, если к нему долго не обращались. Первый запрос
+ * после паузы ждёт, пока сервер проснётся (до минуты). Чтобы это не выглядело как
+ * ошибка, показываем плашку «Сервер просыпается…» и повторяем запрос, пока он не ответит.
+ */
+const WAKE_HINT_AFTER_MS = 4000; // запрос дольше этого — показываем плашку
+const WAKE_LIMIT_MS = 120000; // дольше двух минут не ждём
+const WAKE_RETRY_MS = 3000;
+const WAKING_STATUSES = new Set([502, 503, 504]); // так хостинг отвечает, пока сервер стартует
+
+let wakingRequests = 0;
+let wakeBanner = null;
+
+function setWaking(delta) {
+    wakingRequests += delta;
+    if (!wakeBanner) {
+        wakeBanner = document.createElement('div');
+        wakeBanner.className = 'wake-banner';
+        wakeBanner.setAttribute('role', 'status');
+        wakeBanner.innerHTML =
+            '<span class="wake-spinner" aria-hidden="true"></span>' +
+            '<span><b>Сервер просыпается…</b> Первый запуск после паузы занимает до минуты.</span>';
+        document.body.append(wakeBanner);
+    }
+    wakeBanner.classList.toggle('visible', wakingRequests > 0);
+}
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/**
+ * fetch, который дожидается спящего сервера. Ошибку сети повторяем только для GET:
+ * повтор POST после обрыва мог бы, например, дважды добавить отзыв.
+ */
+async function fetchWaiting(url, init) {
+    if (IS_LOCAL) return fetch(url, init);
+
+    const started = Date.now();
+    let shown = false;
+    const show = () => {
+        if (!shown) {
+            shown = true;
+            setWaking(+1);
+        }
+    };
+    const timer = setTimeout(show, WAKE_HINT_AFTER_MS);
+    try {
+        for (;;) {
+            const late = Date.now() - started > WAKE_LIMIT_MS;
+            try {
+                const response = await fetch(url, init);
+                if (!WAKING_STATUSES.has(response.status) || late) return response;
+            } catch (error) {
+                if (init.method !== 'GET' || late) throw error;
+            }
+            show();
+            await sleep(WAKE_RETRY_MS);
+        }
+    } finally {
+        clearTimeout(timer);
+        if (shown) setWaking(-1);
+    }
+}
 
 function errorMessage(data, status) {
     const detail = data?.detail;
@@ -49,7 +113,7 @@ async function request(path, { method = 'GET', json, form, files, params, auth =
 
     let response;
     try {
-        response = await fetch(url, { method, headers, body });
+        response = await fetchWaiting(url, { method, headers, body });
     } catch {
         throw new ApiError(SERVER_DOWN_MESSAGE, 0);
     }
