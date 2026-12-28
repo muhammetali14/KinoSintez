@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Карта сайта для Яндекс Вебмастера и Google Search Console.
+     У сайта одна страница: разделы открываются через # и поисковики их не различают. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+    <url>
+        <loc>https://muhammetali14.github.io/KinoSintez/</loc>
+        <changefreq>weekly</changefreq>
+        <priority>1.0</priority>
+    </url>
+</urlset>

@@ -49,8 +49,11 @@ export function createMovieCard(movie, { isFavorite = false, isWatched = false, 
         img.src = posterSrc;
         img.alt = movie.title;
         img.loading = 'lazy';
-        img.addEventListener('error', () => img.remove()); // нет файла — карточка без постера
+        // Постер не загрузился — ставим заглушку того же размера, чтобы ряды не «прыгали»
+        img.addEventListener('error', () => img.replaceWith(posterStub()));
         card.append(img);
+    } else {
+        card.append(posterStub());
     }
 
     const top = el('div', 'card-top');
@@ -76,6 +79,12 @@ export function createMovieCard(movie, { isFavorite = false, isWatched = false, 
 
     card.append(top, el('h3', 'movie-title', movie.title), site, footer);
     return card;
+}
+
+function posterStub() {
+    const stub = el('div', 'movie-poster poster-stub');
+    stub.innerHTML = ICONS.film;
+    return stub;
 }
 
 /** Рейтинг на карточке: TMDB, если фильм найден там, иначе рейтинг из нашего каталога. */

@@ -319,3 +319,164 @@ a.rating-badge.external {
     border-color: var(--accent);
     color: var(--accent);
 }
+
+/* ==========================================
+   «ПОДЕЛИТЬСЯ» И ГОСТЬ
+   ========================================== */
+.modal-share {
+    position: relative;
+    grid-column: 1 / -1;
+}
+
+.modal-share-btn[aria-expanded="true"] {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.share-menu {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(100% + 6px); /* открывается вверх — снизу окно может закончиться */
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    padding: 6px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+    animation: share-in 0.15s ease;
+}
+.share-menu[hidden] {
+    display: none;
+}
+
+@keyframes share-in {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: none; }
+}
+
+.modal-actions .share-item {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    width: 100%;
+    padding: 8px 10px;
+    background: none;
+    border: none;
+    border-radius: 8px;
+    color: var(--text-main);
+    font: inherit;
+    font-size: 0.92rem;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+}
+.modal-actions .share-item:hover,
+.modal-actions .share-item:focus-visible {
+    background: var(--tint-2);
+    outline: none;
+}
+
+.share-ico {
+    flex: none;
+    width: 30px;
+    height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 800;
+}
+.share-ico.copy { background: var(--tint-2); color: var(--text-main); }
+.share-ico.tg { background: #2aabee; }
+.share-ico.wa { background: #25d366; }
+.share-ico.vk { background: #0077ff; }
+
+/* Гость: кнопок «Избранное/Смотрел» нет — вместо них приглашение войти */
+.modal-overlay.is-guest [data-modal-list] {
+    display: none;
+}
+.modal-guest {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px;
+    border: 1px dashed var(--border-strong);
+    border-radius: 10px;
+    background: var(--tint-1);
+}
+.modal-guest[hidden] {
+    display: none;
+}
+.modal-guest p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.86rem;
+    line-height: 1.4;
+}
+
+.reviews-guest {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 14px 16px;
+    border: 1px dashed var(--border-strong);
+    border-radius: 10px;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+.reviews-guest .btn-outline {
+    flex: none;
+}
+
+/* Окно «Горячие клавиши» (js/hotkeys.js) */
+.hotkeys-box {
+    max-width: 460px;
+    text-align: left;
+}
+.hotkeys-box h3 {
+    text-align: center;
+}
+.hotkeys-list {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 9px 16px;
+    align-items: center;
+    margin: 16px 0 10px;
+}
+.hotkeys-list dt {
+    display: flex;
+    gap: 4px;
+    justify-content: flex-end;
+}
+.hotkeys-list dd {
+    margin: 0;
+    color: var(--text-soft, var(--text-muted));
+    font-size: 0.9rem;
+}
+.hotkeys-list kbd {
+    min-width: 26px;
+    padding: 3px 7px;
+    border: 1px solid var(--border-strong);
+    border-bottom-width: 2px;
+    border-radius: 6px;
+    background: var(--tint-2);
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-align: center;
+}
+.hotkeys-note {
+    margin: 0 0 14px;
+    color: var(--text-faint);
+    font-size: 0.82rem;
+    text-align: center;
+}

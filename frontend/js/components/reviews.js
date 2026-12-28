@@ -180,7 +180,7 @@ function reviewForm({ initial, onSubmit, onCancel }) {
  * @param {object} movie
  * @param {() => void} onChange — вызывается после изменения отзывов (обновить оценку фильма)
  */
-export async function renderReviews(section, movie, onChange) {
+export async function renderReviews(section, movie, onChange, { guest = false } = {}) {
     const token = Symbol('render'); // окно могли открыть для другого фильма, пока шёл запрос
     section.dataset.render = String(movie.id);
     section.renderToken = token;
@@ -195,23 +195,32 @@ export async function renderReviews(section, movie, onChange) {
     let me;
     let reviews;
     try {
-        [me, reviews] = await Promise.all([getCurrentUser(), api.getReviews(movie.id)]);
+        [me, reviews] = await Promise.all([guest ? null : getCurrentUser(), api.getReviews(movie.id)]);
     } catch (error) {
         if (section.renderToken === token) own.replaceChildren(el('p', 'reviews-empty', error.message));
         return;
     }
     if (section.renderToken !== token) return;
 
-    const mine = reviews.find((review) => review.author.username === me.username);
+    const mine = me && reviews.find((review) => review.author.username === me.username);
     const others = reviews.filter((review) => review !== mine);
     count.textContent = reviews.length ? String(reviews.length) : '';
 
     const reload = () => {
         onChange?.();
-        renderReviews(section, movie, onChange);
+        renderReviews(section, movie, onChange, { guest });
     };
 
     function showOwn() {
+        if (guest) {
+            const box = el('div', 'reviews-guest');
+            const login = el('button', 'btn-outline', 'Войти');
+            login.type = 'button';
+            login.dataset.guestLogin = '';
+            box.append(el('span', '', 'Чтобы оставить отзыв и оценку, войдите на сайт'), login);
+            own.replaceChildren(box);
+            return;
+        }
         if (!mine) {
             own.replaceChildren(
                 reviewForm({

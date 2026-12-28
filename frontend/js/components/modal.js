@@ -5,6 +5,7 @@ import { el, formatRating } from '../dom.js';
 import { ICONS } from '../icons.js';
 import { setFavoriteState } from './movieCard.js';
 import { renderReviews } from './reviews.js';
+import { showToast } from './toast.js';
 
 const modal = document.getElementById('movie-modal');
 const lightbox = document.getElementById('poster-lightbox');
@@ -148,10 +149,87 @@ async function toggleList(button) {
 
 let openToken = 0;
 let currentMovieId = null;
+let currentTitle = '';
 
-export function openMovieModal(movie) {
+/** id фильма в открытом окне (для горячих клавиш ← →). */
+export function getCurrentMovieId() {
+    return modal.hidden ? null : currentMovieId;
+}
+
+// --- «Поделиться» -------------------------------------------------------
+/** Ссылка на фильм: по ней окно фильма откроется сразу, даже без входа. */
+function movieLink(movieId) {
+    return `${location.origin}${location.pathname}#movie/${movieId}`;
+}
+
+function shareMenu() {
+    return modal.querySelector('[data-share-menu]');
+}
+
+function closeShareMenu() {
+    const menu = shareMenu();
+    if (menu.hidden) return false;
+    menu.hidden = true;
+    modal.querySelector('[data-share]').setAttribute('aria-expanded', 'false');
+    return true;
+}
+
+async function copyText(text) {
+    try {
+        await navigator.clipboard.writeText(text);
+        return true;
+    } catch {
+        // Старый браузер или нет доступа к буферу — запасной способ
+        const area = el('textarea');
+        area.value = text;
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.append(area);
+        area.select();
+        const ok = document.execCommand('copy');
+        area.remove();
+        return ok;
+    }
+}
+
+async function shareMovie() {
+    const url = movieLink(currentMovieId);
+    const text = `«${currentTitle}» — на КиноСинтезе`;
+    // Телефон: системное меню «Поделиться» со всеми мессенджерами
+    if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
+        try {
+            await navigator.share({ title: text, url });
+        } catch {
+            // пользователь закрыл меню — ничего не делаем
+        }
+        return;
+    }
+    const menu = shareMenu();
+    if (!menu.hidden) {
+        closeShareMenu();
+        return;
+    }
+    const encoded = encodeURIComponent(url);
+    const encodedText = encodeURIComponent(text);
+    menu.querySelector('[data-share-to="telegram"]').href = `https://t.me/share/url?url=${encoded}&text=${encodedText}`;
+    menu.querySelector('[data-share-to="whatsapp"]').href = `https://wa.me/?text=${encodedText}%20${encoded}`;
+    menu.querySelector('[data-share-to="vk"]').href = `https://vk.com/share.php?url=${encoded}&title=${encodedText}`;
+    menu.hidden = false;
+    modal.querySelector('[data-share]').setAttribute('aria-expanded', 'true');
+}
+
+/**
+ * @param {object} movie
+ * @param {{guest?: boolean}} [options] guest — открыли по ссылке без входа: смотреть можно,
+ *   избранное и отзывы — только после входа
+ */
+export function openMovieModal(movie, { guest = false } = {}) {
     const token = ++openToken;
     currentMovieId = movie.id;
+    currentTitle = movie.title;
+    closeShareMenu();
+    modal.classList.toggle('is-guest', guest);
+    modal.querySelector('[data-guest-actions]').hidden = !guest;
 
     const poster = field('poster');
     const posterSrc = mediaUrl(movie.poster_url, 'w500');
@@ -164,7 +242,7 @@ export function openMovieModal(movie) {
 
     fillMovie(movie);
     fillFacts(movie.facts);
-    loadListStates(movie.id, token);
+    if (!guest) loadListStates(movie.id, token);
 
     // Полная карточка (факты, актёры, id на IMDb) приходит отдельным запросом
     if (!movie.facts?.length) {
@@ -185,7 +263,7 @@ export function openMovieModal(movie) {
         if (!fresh) return;
         showSiteRating(fresh);
         window.dispatchEvent(new CustomEvent('movie:rating', { detail: fresh }));
-    });
+    }, { guest });
 
     modal.hidden = false;
     modal.querySelector('.modal-content').scrollTop = 0;
@@ -194,6 +272,7 @@ export function openMovieModal(movie) {
 
 export function closeMovieModal() {
     closeLightbox();
+    closeShareMenu();
     modal.hidden = true;
 }
 
@@ -223,6 +302,8 @@ function closeLightbox() {
 }
 
 export function initModal() {
+    modal.querySelector('[data-share]').innerHTML = `${ICONS.share} <span>Поделиться</span>`;
+    modal.querySelectorAll('[data-icon]').forEach((node) => (node.innerHTML = ICONS[node.dataset.icon]));
     field('poster').addEventListener('error', (event) => {
         setPosterVisible(event.target, false); // файла постера нет на сервере
     });
@@ -230,7 +311,20 @@ export function initModal() {
         const opener = event.target.closest('[data-open-lightbox]');
         const poster = field('poster');
         const listButton = event.target.closest('[data-modal-list]');
-        if (listButton) toggleList(listButton);
+        const shareItem = event.target.closest('[data-share-to]');
+        if (!event.target.closest('.modal-share')) closeShareMenu();
+        if (event.target.closest('[data-guest-login]')) {
+            closeMovieModal();
+            window.dispatchEvent(new CustomEvent('guest:login'));
+        } else if (event.target.closest('[data-share]')) shareMovie();
+        else if (shareItem) {
+            if (shareItem.dataset.shareTo === 'copy') {
+                copyText(movieLink(currentMovieId)).then((ok) =>
+                    showToast(ok ? 'Ссылка скопирована' : 'Не удалось скопировать ссылку', { timeout: 2500 }),
+                );
+            }
+            closeShareMenu();
+        } else if (listButton) toggleList(listButton);
         else if (opener) openLightbox(poster.dataset.full || poster.src, poster.alt, opener);
         else if (event.target === modal || event.target.closest('[data-close-modal]')) closeMovieModal();
     });
@@ -243,6 +337,7 @@ export function initModal() {
     document.addEventListener('keydown', (event) => {
         if (event.key !== 'Escape') return;
         if (closeLightbox()) return; // Esc сначала закрывает постер, потом окно
+        if (closeShareMenu()) return;
         if (!modal.hidden) closeMovieModal();
     });
 }

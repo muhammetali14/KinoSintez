@@ -3,8 +3,26 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="КиноСинтез — каталог фильмов, сериалов, мультфильмов и аниме с избранным">
-    <title>КиноСинтез — Каталог фильмов</title>
+    <title>КиноСинтез — каталог фильмов, сериалов и аниме</title>
+    <meta name="description" content="КиноСинтез — бесплатный каталог фильмов, сериалов, мультфильмов и аниме: поиск по названию, актёру и жанру, избранное, список просмотренного и отзывы зрителей.">
+    <meta name="theme-color" content="#0a0a0a">
+
+    <!-- Для поисковиков и превью ссылок в мессенджерах -->
+    <link rel="canonical" href="https://muhammetali14.github.io/KinoSintez/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="КиноСинтез">
+    <meta property="og:locale" content="ru_RU">
+    <meta property="og:url" content="https://muhammetali14.github.io/KinoSintez/">
+    <meta property="og:title" content="КиноСинтез — каталог фильмов, сериалов и аниме">
+    <meta property="og:description" content="Поиск по названию, актёру и жанру, избранное, список просмотренного и отзывы.">
+    <meta property="og:image" content="https://muhammetali14.github.io/KinoSintez/assets/img/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <!-- Сюда добавятся строки подтверждения из Яндекс Вебмастера и Google Search Console -->
+    <script type="application/ld+json">
+        {"@context": "https://schema.org", "@type": "WebSite", "name": "КиноСинтез", "url": "https://muhammetali14.github.io/KinoSintez/", "inLanguage": "ru"}
+    </script>
 
     <!-- Тема ставится до загрузки стилей, чтобы страница не «мигала» -->
     <script>
@@ -21,6 +39,8 @@
     <link rel="stylesheet" href="css/catalog.css">
     <link rel="stylesheet" href="css/modal.css">
     <link rel="stylesheet" href="css/reviews.css">
+    <link rel="stylesheet" href="css/views.css">
+    <link rel="stylesheet" href="css/tabbar.css">
     <link rel="stylesheet" href="css/pages.css">
 
     <!-- Вся логика — в ES-модулях папки js/, точка входа js/main.js -->
@@ -47,6 +67,7 @@
 
     <!-- ========== Экран входа / регистрации ========== -->
     <section id="auth-screen" class="auth-container" hidden>
+        <h1 class="visually-hidden">КиноСинтез — каталог фильмов, сериалов и аниме</h1>
         <div class="auth-box">
             <div class="auth-logo" aria-hidden="true">
                 <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -104,6 +125,12 @@
                 <p class="error-msg" data-form-error role="alert"></p>
             </form>
         </div>
+        <!-- Описание сайта: его видят поисковики (внутрь без входа они не попадают) -->
+        <p class="auth-about">
+            <strong>КиноСинтез</strong> — бесплатный каталог фильмов, сериалов, мультфильмов и аниме.
+            Ищите по названию, актёру и жанру, сохраняйте избранное, отмечайте просмотренное
+            и делитесь мнением в отзывах. Данные о фильмах — TMDB.
+        </p>
     </section>
 
     <!-- ========== Приложение (после входа) ========== -->
@@ -176,6 +203,21 @@
                     <div class="modal-actions">
                         <button type="button" class="btn-fav" data-modal-list="favorites"></button>
                         <button type="button" class="btn-outline modal-watched" data-modal-list="watched"></button>
+                        <!-- Гость (открыл ссылку без входа): вместо кнопок — приглашение войти -->
+                        <div class="modal-guest" data-guest-actions hidden>
+                            <p>Войдите, чтобы добавить фильм в избранное и оставить отзыв</p>
+                            <button type="button" class="btn-outline active" data-guest-login>Войти или зарегистрироваться</button>
+                        </div>
+                        <!-- «Поделиться»: на телефоне — системное меню, на компьютере — это меню -->
+                        <div class="modal-share">
+                            <button type="button" class="btn-outline modal-share-btn" data-share aria-haspopup="menu" aria-expanded="false"></button>
+                            <div class="share-menu" data-share-menu role="menu" hidden>
+                                <button type="button" role="menuitem" class="share-item" data-share-to="copy"><span class="share-ico copy" data-icon="link"></span>Скопировать ссылку</button>
+                                <a role="menuitem" class="share-item" data-share-to="telegram" target="_blank" rel="noopener"><span class="share-ico tg" data-icon="telegram"></span>Telegram</a>
+                                <a role="menuitem" class="share-item" data-share-to="whatsapp" target="_blank" rel="noopener"><span class="share-ico wa" data-icon="whatsapp"></span>WhatsApp</a>
+                                <a role="menuitem" class="share-item" data-share-to="vk" target="_blank" rel="noopener"><span class="share-ico vk">VK</span>ВКонтакте</a>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <div class="modal-info">

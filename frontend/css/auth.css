@@ -4,6 +4,8 @@
 .auth-container {
     min-height: 100vh;
     display: flex;
+    flex-direction: column;
+    gap: 22px;
     align-items: center;
     justify-content: center;
     padding: 20px;
@@ -181,4 +183,17 @@
 
 .auth-subtitle a {
     color: var(--accent);
+}
+
+/* Короткое описание сайта под формой входа */
+.auth-about {
+    max-width: 420px;
+    margin: 0;
+    color: var(--text-faint);
+    font-size: 0.82rem;
+    line-height: 1.55;
+    text-align: center;
+}
+.auth-about strong {
+    color: var(--text-muted);
 }

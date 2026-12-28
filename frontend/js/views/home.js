@@ -9,6 +9,7 @@ import { openMovieModal } from '../components/modal.js';
 import { showToast } from '../components/toast.js';
 import { CONTENT_TYPES, GENRES, SORTS } from '../config.js';
 import { el } from '../dom.js';
+import { ICONS } from '../icons.js';
 
 /** Личные списки пользователя: всё, чем они отличаются, описано здесь. */
 const LISTS = {
@@ -32,10 +33,36 @@ const LISTS = {
     },
 };
 
+/** Подпись и заголовок над каталогом для каждой вкладки. */
+const TAB_TITLES = {
+    catalog: ['Фильмы · Сериалы · Мультфильмы · Аниме · Документальные', 'Каталог фильмов'],
+    favorites: ['Ваш список', 'Моё избранное'],
+    watched: ['Ваш список', 'Просмотренные'],
+};
+
+/** Виды карточек. Выбор запоминается в браузере; по умолчанию на телефоне — «Компактно». */
+const VIEWS = [
+    { value: 'tile', label: 'Плитка', icon: ICONS.viewTile },
+    { value: 'compact', label: 'Компактно', icon: ICONS.viewCompact },
+    { value: 'list', label: 'Список', icon: ICONS.viewList },
+    { value: 'posters', label: 'Только постеры', icon: ICONS.viewPosters },
+];
+const VIEW_KEY = 'kinosintez-view';
+
+function savedView() {
+    try {
+        const saved = localStorage.getItem(VIEW_KEY);
+        if (VIEWS.some((view) => view.value === saved)) return saved;
+    } catch {
+        // хранилище недоступно — берём вид по умолчанию
+    }
+    return window.matchMedia('(max-width: 650px)').matches ? 'compact' : 'tile';
+}
+
 /** Кнопка на карточке → список, которым она управляет. */
 const TOGGLE_ACTIONS = { 'toggle-favorite': 'favorites', 'toggle-watched': 'watched' };
 
-export function initHome(root) {
+export function initHome(root, param = null) {
     const grid = root.querySelector('[data-grid]');
     const status = root.querySelector('[data-status]');
     const filtersForm = root.querySelector('[data-filters]');
@@ -46,6 +73,8 @@ export function initHome(root) {
     const controls = root.querySelector('[data-controls]');
     const sentinel = root.querySelector('[data-controls-sentinel]');
     const filtersToggle = root.querySelector('[data-filters-toggle]');
+    const heading = root.querySelector('.section-header h2');
+    const headingTag = root.querySelector('.section-header .section-tag');
 
     /** page — последняя загруженная страница каталога (по 20 фильмов). */
     const state = { tab: 'catalog', type: '', movies: new Map(), requestId: 0, page: 1 };
@@ -59,6 +88,33 @@ export function initHome(root) {
         button.classList.toggle('active', value === state.type);
         typeBar.append(button);
     });
+
+    const viewSwitch = root.querySelector('[data-view-switch]');
+    function setView(value, remember = false) {
+        VIEWS.forEach(({ value: v }) => grid.classList.toggle(`view-${v}`, v === value));
+        viewSwitch.querySelectorAll('button').forEach((button) => {
+            button.setAttribute('aria-checked', String(button.dataset.view === value));
+        });
+        if (remember) {
+            try {
+                localStorage.setItem(VIEW_KEY, value);
+            } catch {
+                // не запомнили — не страшно
+            }
+        }
+    }
+    VIEWS.forEach(({ value, label, icon }) => {
+        const button = el('button', 'view-btn');
+        button.type = 'button';
+        button.dataset.view = value;
+        button.setAttribute('role', 'radio');
+        button.setAttribute('aria-label', label);
+        button.title = label;
+        button.innerHTML = icon;
+        button.addEventListener('click', () => setView(value, true));
+        viewSwitch.append(button);
+    });
+    setView(savedView());
 
     const genreSelect = filtersForm.elements.genre;
     genreSelect.append(new Option('Все жанры', ''));
@@ -78,9 +134,16 @@ export function initHome(root) {
 
     function setTab(tab) {
         state.tab = tab;
+        // Адрес вкладки (#home/favorites) — без перезагрузки раздела; нижняя панель телефона его читает
+        const hash = tab === 'catalog' ? '#home' : `#home/${tab}`;
+        if (location.hash !== hash) history.replaceState(null, '', hash);
+        window.dispatchEvent(new CustomEvent('catalog:tab', { detail: tab }));
         tabs.forEach((button) => button.classList.toggle('active', button.dataset.tab === tab));
         const isCatalog = tab === 'catalog';
-        controls.hidden = !isCatalog;
+        const [tag, title] = TAB_TITLES[tab];
+        heading.textContent = title;
+        headingTag.textContent = tag;
+        // В личных списках поиска и фильтров нет, а переключатель вида остаётся
         filtersForm.hidden = !isCatalog;
         typeBar.hidden = !isCatalog;
         loadMore.hidden = true;
@@ -329,5 +392,5 @@ export function initHome(root) {
         }
     });
 
-    loadCatalog();
+    setTab(['favorites', 'watched'].includes(param) ? param : 'catalog');
 }

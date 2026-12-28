@@ -16,7 +16,11 @@
     <div class="controls-sentinel" data-controls-sentinel aria-hidden="true"></div>
     <div class="catalog-controls" data-controls>
     <!-- Кнопки по типу контента создаются из CONTENT_TYPES (js/config.js) -->
-    <div class="type-filters" data-type-filters></div>
+    <div class="controls-top">
+        <div class="type-filters" data-type-filters></div>
+        <!-- Вид карточек: плитка / компактно / список / постеры. Кнопки создаёт home.js -->
+        <div class="view-switch" data-view-switch role="radiogroup" aria-label="Вид каталога"></div>
+    </div>
 
     <form class="filters-bar" data-filters>
         <div class="filter-group filter-search">

@@ -39,6 +39,9 @@ function currentRoute() {
     if (id === 'user' && rest.length) {
         return { viewId: 'profile', param: decodeURIComponent(rest.join('/')) };
     }
+    if (id === 'home' && rest.length) {
+        return { viewId: 'home', param: rest[0] }; // #home/favorites, #home/watched
+    }
     return { viewId: VIEWS.some((view) => view.id === id) ? id : DEFAULT_VIEW, param: null };
 }
 
