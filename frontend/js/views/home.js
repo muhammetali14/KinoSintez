@@ -43,6 +43,9 @@ export function initHome(root) {
     const tabs = root.querySelectorAll('[data-tab]');
     const loadMore = root.querySelector('[data-load-more]');
     const loadMoreButton = loadMore.querySelector('button');
+    const controls = root.querySelector('[data-controls]');
+    const sentinel = root.querySelector('[data-controls-sentinel]');
+    const filtersToggle = root.querySelector('[data-filters-toggle]');
 
     /** page — последняя загруженная страница каталога (по 20 фильмов). */
     const state = { tab: 'catalog', type: '', movies: new Map(), requestId: 0, page: 1 };
@@ -77,6 +80,7 @@ export function initHome(root) {
         state.tab = tab;
         tabs.forEach((button) => button.classList.toggle('active', button.dataset.tab === tab));
         const isCatalog = tab === 'catalog';
+        controls.hidden = !isCatalog;
         filtersForm.hidden = !isCatalog;
         typeBar.hidden = !isCatalog;
         loadMore.hidden = true;
@@ -234,6 +238,39 @@ export function initHome(root) {
         });
     }
 
+    // --- «Липкая» панель фильтров ---------------------------------------
+    // Пустой элемент-«датчик» стоит над панелью. Когда он уходит под шапку,
+    // панель уже прилипла: добавляем ей фон и тень, а на телефоне сворачиваем.
+    const navHeight = () => document.querySelector('.navbar')?.offsetHeight || 0;
+    let observer;
+    function watchSticky() {
+        document.documentElement.style.setProperty('--nav-h', `${navHeight()}px`);
+        observer?.disconnect();
+        observer = new IntersectionObserver(
+            ([entry]) => {
+                const stuck = !entry.isIntersecting && entry.boundingClientRect.top < navHeight();
+                controls.classList.toggle('is-stuck', stuck);
+                if (!stuck) setExpanded(false);
+            },
+            { rootMargin: `-${navHeight()}px 0px 0px 0px` },
+        );
+        observer.observe(sentinel);
+    }
+    function setExpanded(expanded) {
+        controls.classList.toggle('expanded', expanded);
+        filtersToggle.setAttribute('aria-expanded', String(expanded));
+    }
+    /** После смены фильтров из прилипшей панели — к началу результатов. */
+    function scrollToResults() {
+        setExpanded(false);
+        if (!controls.classList.contains('is-stuck')) return;
+        const top = sentinel.getBoundingClientRect().top + window.scrollY - navHeight();
+        window.scrollTo({ top, behavior: 'smooth' });
+    }
+    watchSticky();
+    window.addEventListener('resize', watchSticky);
+    filtersToggle.addEventListener('click', () => setExpanded(!controls.classList.contains('expanded')));
+
     // --- Обработчики событий (делегирование) ----------------------------
     tabs.forEach((button) => button.addEventListener('click', () => setTab(button.dataset.tab)));
 
@@ -242,22 +279,28 @@ export function initHome(root) {
         if (!button) return;
         state.type = button.dataset.type;
         typeBar.querySelectorAll('[data-type]').forEach((b) => b.classList.toggle('active', b === button));
+        scrollToResults();
         loadCatalog();
     });
 
     loadMoreButton.addEventListener('click', () => loadCatalog({ more: true }));
 
     // Сортировка применяется сразу, без кнопки «Найти»
-    filtersForm.elements.sort.addEventListener('change', () => loadCatalog());
+    filtersForm.elements.sort.addEventListener('change', () => {
+        scrollToResults();
+        loadCatalog();
+    });
 
     filtersForm.addEventListener('submit', (event) => {
         event.preventDefault();
+        scrollToResults();
         loadCatalog();
     });
 
     filtersForm.addEventListener('reset', () => {
         state.type = '';
         typeBar.querySelectorAll('[data-type]').forEach((b) => b.classList.toggle('active', b.dataset.type === ''));
+        scrollToResults();
         setTimeout(loadCatalog); // поля формы очищаются после события reset
     });
 

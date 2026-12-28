@@ -157,7 +157,6 @@
     flex-wrap: wrap;
     gap: 10px;
     align-items: center;
-    margin-bottom: 28px;
     padding: 16px;
     background: var(--tint-1);
     border: 1px solid var(--border);
@@ -222,6 +221,72 @@
         flex: 1;
     }
 }
+/* ==========================================
+   «ЛИПКАЯ» ПАНЕЛЬ: типы + поиск и фильтры
+   ========================================== */
+.controls-sentinel {
+    height: 1px;
+    margin-bottom: -1px;
+}
+
+.catalog-controls {
+    position: sticky;
+    top: var(--nav-h, 70px); /* сразу под шапкой; высоту шапки задаёт home.js */
+    z-index: 50;
+    margin: 0 -12px 28px;
+    padding: 10px 12px 0;
+    border-radius: 0 0 14px 14px;
+    transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.catalog-controls.is-stuck {
+    padding-bottom: 10px;
+    background: rgba(var(--bg-rgb), 0.92);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.25);
+}
+
+/* В прилипшей панели типы — одной строкой с прокруткой вбок */
+.catalog-controls.is-stuck .type-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-bottom: 10px;
+    scrollbar-width: none;
+}
+.catalog-controls.is-stuck .type-filters::-webkit-scrollbar {
+    display: none;
+}
+.catalog-controls.is-stuck .filters-bar {
+    padding: 10px 12px;
+}
+
+.filters-toggle {
+    display: none;
+}
+
+/* На телефоне прилипшая панель — только поиск и кнопка «Фильтры» */
+@media (max-width: 650px) {
+    .catalog-controls.is-stuck .filters-bar {
+        flex-wrap: nowrap;
+        padding: 8px;
+    }
+    .catalog-controls.is-stuck:not(.expanded) .filters-bar > .filter-group:not(.filter-search),
+    .catalog-controls.is-stuck:not(.expanded) .filter-actions {
+        display: none;
+    }
+    .catalog-controls.is-stuck .filters-toggle {
+        display: inline-flex;
+        flex: 0 0 auto;
+    }
+    .catalog-controls.is-stuck.expanded .filters-bar {
+        flex-wrap: wrap;
+    }
+    .catalog-controls.is-stuck.expanded .filters-toggle {
+        border-color: var(--accent);
+        color: var(--accent);
+    }
+}
+
 /* Тёмные нативные стрелочки у поля "Год" */
 .filters-bar input[type="number"] {
     color-scheme: var(--scheme);

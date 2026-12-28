@@ -12,6 +12,9 @@
         </div>
     </div>
 
+    <!-- Панель управления «прилипает» под шапкой, когда каталог листают вниз -->
+    <div class="controls-sentinel" data-controls-sentinel aria-hidden="true"></div>
+    <div class="catalog-controls" data-controls>
     <!-- Кнопки по типу контента создаются из CONTENT_TYPES (js/config.js) -->
     <div class="type-filters" data-type-filters></div>
 
@@ -20,6 +23,8 @@
             <label for="search-input" class="visually-hidden">Поиск</label>
             <input type="search" id="search-input" name="search" placeholder="Поиск: название, актёр, жанр..." maxlength="100">
         </div>
+        <!-- На телефоне в «прилипшей» панели остальные фильтры прячутся за этой кнопкой -->
+        <button type="button" class="btn-outline filters-toggle" data-filters-toggle aria-expanded="false">Фильтры</button>
         <div class="filter-group">
             <label for="genre-select" class="visually-hidden">Жанр</label>
             <select id="genre-select" name="genre"></select>
@@ -37,6 +42,7 @@
             <button type="reset" class="btn-outline">Сбросить</button>
         </div>
     </form>
+    </div>
 
     <p class="status-text" data-status hidden></p>
     <div class="movie-grid" data-grid></div>
