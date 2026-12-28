@@ -1,29 +1,43 @@
-<!-- Раздел «О проекте» -->
+<!-- Раздел «О проекте». Стили — css/pages.css -->
 <section class="project-section">
     <div class="project-inner">
         <span class="section-tag">О проекте</span>
         <h2>КиноСинтез</h2>
         <p class="project-lead">
-            Учебный MVP-проект: веб-приложение «Каталог фильмов» — 105 записей: фильмы, сериалы,
-            мультфильмы, мультсериалы и аниме. Поиск, фильтры, избранное и просмотренные, отзывы и профили пользователей, постеры и ссылки на IMDb и Кинопоиск.
+            Учебный проект: веб-приложение «Каталог фильмов». Фильмы, сериалы, мультфильмы, аниме,
+            документальные и короткометражки из TMDB; поиск по названию, актёру и жанру; избранное,
+            просмотренные, отзывы и профили. Сайт работает в интернете, без установки.
         </p>
 
         <div class="project-stats">
-            <div class="project-stat"><strong>105</strong><span>записей в каталоге</span></div>
-            <div class="project-stat"><strong>6</strong><span>типов контента</span></div>
-            <div class="project-stat"><strong>2</strong><span>рейтинга: КП + IMDb</span></div>
-            <div class="project-stat"><strong>3</strong><span>дня жизни токена</span></div>
+            <div class="project-stat"><strong>8</strong><span>типов контента</span></div>
+            <div class="project-stat"><strong>26</strong><span>запросов API</span></div>
+            <div class="project-stat"><strong>52</strong><span>автотеста</span></div>
+            <div class="project-stat"><strong>6</strong><span>таблиц в базе</span></div>
         </div>
+
+        <h3 class="project-h3">Как устроено</h3>
+        <ol class="project-flow">
+            <li><strong>Браузер</strong><span>что видит человек</span></li>
+            <li><strong>GitHub Pages</strong><span>HTML, CSS, JavaScript</span></li>
+            <li class="is-core"><strong>Render</strong><span>сервер на FastAPI</span></li>
+            <li><strong>Neon</strong><span>база PostgreSQL</span></li>
+        </ol>
+        <p class="project-flow-note">
+            Фильмы и постеры сервер берёт из TMDB. Браузер к TMDB не обращается: в России сервис
+            заблокирован, поэтому всё идёт через наш сервер. Если TMDB недоступен, сайт показывает
+            свой каталог из 105 фильмов.
+        </p>
 
         <h3 class="project-h3">Технологии</h3>
         <div class="project-tech-grid">
             <div class="project-tech-card">
                 <span class="project-tech-tag">Backend</span>
                 <ul>
-                    <li>Python 3.11, FastAPI, роутеры по сущностям</li>
+                    <li>Python 3.11, FastAPI, Pydantic</li>
                     <li>SQLAlchemy 2.0, PostgreSQL 15</li>
                     <li>JWT (python-jose), bcrypt (passlib)</li>
-                    <li>Docker Compose, pytest</li>
+                    <li>httpx — запросы к TMDB API, Pillow — фото</li>
                 </ul>
             </div>
             <div class="project-tech-card">
@@ -32,7 +46,16 @@
                     <li>HTML5, CSS3 (Grid, Flexbox, media queries)</li>
                     <li>JavaScript, ES-модули, Fetch API</li>
                     <li>Тёмная и светлая тема, адаптивность</li>
-                    <li>nginx в Docker, GitHub Pages</li>
+                    <li>Без фреймворков</li>
+                </ul>
+            </div>
+            <div class="project-tech-card">
+                <span class="project-tech-tag">Запуск и проверка</span>
+                <ul>
+                    <li>Docker Compose: база, сервер, nginx</li>
+                    <li>GitHub Actions: ruff и pytest на каждый push</li>
+                    <li>Render, Neon, GitHub Pages — бесплатно</li>
+                    <li>Обновление сайта — простой git push</li>
                 </ul>
             </div>
         </div>
@@ -40,14 +63,15 @@
         <h3 class="project-h3">Что реализовано</h3>
         <ul class="project-features">
             <li>Регистрация, вход и демо-аккаунт (JWT на 3 дня)</li>
-            <li>Каталог фильмов, сериалов, мультфильмов, аниме и документальных из TMDB (без ключа — 105 записей из своей базы)</li>
-            <li>Поиск по названию, актёру, жанру; фильтры по жанру, году и типу</li>
-            <li>Избранное: добавление, удаление, отдельная вкладка</li>
-            <li>Список «Просмотренные» и постер во весь экран</li>
-            <li>Отзывы с оценкой 1–10, профили с оформлением и приватностью</li>
-            <li>Сортировка каталога и подгрузка «Показать ещё»</li>
-            <li>Карточка фильма: описание, актёры, факты (режиссёр, страна, премьера), рейтинг TMDB, ссылки на IMDb и Кинопоиск</li>
-            <li>Адаптивная вёрстка, бургер-меню на мобильных</li>
+            <li>Каталог TMDB: 8 типов, сортировка, подгрузка «Показать ещё»</li>
+            <li>Поиск по названию, актёру и жанру; фильтры по жанру и году</li>
+            <li>Панель фильтров, которая остаётся сверху при прокрутке</li>
+            <li>Окно фильма: факты, рейтинг TMDB, ссылки на Кинопоиск и IMDb</li>
+            <li>Избранное и просмотренные — отдельные вкладки</li>
+            <li>Отзывы с оценкой 1–10 и фильтром грубых слов</li>
+            <li>Профили: фото, обложка, цвет, жанры и приватность</li>
+            <li>Адаптивная вёрстка, бургер-меню на телефоне</li>
+            <li>Плашка «Сервер просыпается…» на бесплатном хостинге</li>
         </ul>
 
         <h3 class="project-h3">Источник данных</h3>
@@ -58,8 +82,8 @@
         </p>
 
         <div class="project-author">
-            <p><strong>Автор:</strong> Гелдимухаммедов Мухамметали, 2026.</p>
-            <p><strong>GitHub:</strong> <a href="https://github.com/muhammetali14" target="_blank" rel="noopener">github.com/muhammetali14</a></p>
+            <p><strong>Автор:</strong> Гелдимухаммедов Мухамметали, РТУ МИРЭА, ИКБО-63-24, 2026.</p>
+            <p><strong>Код:</strong> <a href="https://github.com/muhammetali14/KinoSintez" target="_blank" rel="noopener">github.com/muhammetali14/KinoSintez</a></p>
         </div>
     </div>
 </section>

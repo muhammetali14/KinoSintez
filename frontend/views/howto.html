@@ -1,39 +1,77 @@
-<!-- Раздел «Как пользоваться» -->
+<!-- Раздел «Как пользоваться»: три шага, возможности сайта и подсказки. Стили — css/pages.css -->
 <section class="howto-section">
     <div class="howto-inner">
         <span class="section-tag">Инструкция</span>
         <h2>Как пользоваться КиноСинтезом</h2>
-        <p class="howto-lead">Вы уже вошли в систему — при входе сразу открывается каталог фильмов. Вот что можно делать дальше.</p>
+        <p class="howto-lead">Три шага, чтобы начать, и всё, что ещё умеет сайт.</p>
 
         <ol class="howto-steps">
             <li class="howto-step">
-                <span class="howto-step-num">1</span>
-                <div><strong>Откройте каталог.</strong> Раздел «Главная» — это 100 фильмов, сериалов, мультфильмов и аниме.</div>
+                <div class="howto-step-head">
+                    <span class="howto-step-num">1</span>
+                    <svg class="howto-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M21 21l-6-6"/></svg>
+                </div>
+                <h3>Найди фильм</h3>
+                <p>Пиши название, актёра или жанр: «Дюна», «дикаприо», «комедии». Кнопки сверху — тип: фильмы, сериалы, аниме и ещё шесть.</p>
+                <a class="howto-step-link" href="#home">Открыть каталог →</a>
             </li>
             <li class="howto-step">
-                <span class="howto-step-num">2</span>
-                <div><strong>Найдите нужное.</strong> Поиск по названию, актёру или жанру, фильтры по жанру и году, кнопки по типу контента.</div>
+                <div class="howto-step-head">
+                    <span class="howto-step-num">2</span>
+                    <svg class="howto-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 4v16M16 4v16M4 9h4M4 15h4M16 9h4M16 15h4"/></svg>
+                </div>
+                <h3>Открой карточку</h3>
+                <p>Описание, актёры, режиссёр, страна, бюджет, рейтинг TMDB, ссылки на Кинопоиск и IMDb, отзывы зрителей.</p>
             </li>
             <li class="howto-step">
-                <span class="howto-step-num">3</span>
-                <div><strong>Откройте подробности.</strong> Клик по карточке открывает окно с постером, описанием, актёрами, рейтингами и ссылками на Кинопоиск и IMDb.</div>
-            </li>
-            <li class="howto-step">
-                <span class="howto-step-num">4</span>
-                <div><strong>Добавьте в избранное.</strong> Кнопка «В избранное» на карточке. Сохранённое — во вкладке «Моё избранное», там же можно удалить фильм.</div>
-            </li>
-            <li class="howto-step">
-                <span class="howto-step-num">5</span>
-                <div><strong>Сбросьте фильтры.</strong> Кнопка «Сбросить» очищает поиск, жанр, год и тип.</div>
-            </li>
-            <li class="howto-step">
-                <span class="howto-step-num">6</span>
-                <div><strong>Выход.</strong> Кнопка «Выйти» в меню. Сессия длится 3 дня, потом нужно войти заново.</div>
+                <div class="howto-step-head">
+                    <span class="howto-step-num">3</span>
+                    <svg class="howto-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12.6L12 20l-7.5-7.4A5 5 0 1 1 12 6a5 5 0 1 1 7.5 6.6z"/></svg>
+                </div>
+                <h3>Сохрани</h3>
+                <p>«В избранное» и «Смотрел» — в один клик. Списки ждут во вкладках «Моё избранное» и «Просмотренные».</p>
             </li>
         </ol>
 
+        <h3 class="howto-h3">Что ещё умеет сайт</h3>
+        <ul class="howto-features">
+            <li>
+                <svg class="howto-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg>
+                <div><strong>8 типов контента</strong><span>от аниме до документальных и короткометражек</span></div>
+            </li>
+            <li>
+                <svg class="howto-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l4-4 4 4M7 5v14M21 15l-4 4-4-4M17 19V5"/></svg>
+                <div><strong>Сортировка</strong><span>популярные, высокий рейтинг или новинки</span></div>
+            </li>
+            <li>
+                <svg class="howto-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.75l-6.17 3.24 1.18-6.87-5-4.86 6.9-1L12 2l3.09 6.26 6.9 1-5 4.86 1.18 6.87z"/></svg>
+                <div><strong>Отзывы</strong><span>оценка от 1 до 10 и комментарий</span></div>
+            </li>
+            <li>
+                <svg class="howto-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg>
+                <div><strong>Свой профиль</strong><span>фото, обложка, цвет и любимые жанры</span></div>
+            </li>
+            <li>
+                <svg class="howto-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                <div><strong>Приватность</strong><span>ты решаешь, что видят другие</span></div>
+            </li>
+            <li>
+                <svg class="howto-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M3 12h1M20 12h1M12 3v1M12 20v1M5.6 5.6l.7.7M17.7 17.7l.7.7M5.6 18.4l.7-.7M17.7 6.3l.7-.7"/></svg>
+                <div><strong>Две темы</strong><span>тёмная и светлая — кнопка в шапке</span></div>
+            </li>
+        </ul>
+
+        <h3 class="howto-h3">Подсказки</h3>
+        <ul class="howto-tips">
+            <li><kbd>Enter</kbd> открыть выбранную карточку</li>
+            <li><kbd>Esc</kbd> закрыть окно фильма</li>
+            <li>Панель фильтров едет вместе с тобой, когда листаешь каталог</li>
+            <li>На телефоне фильтры прячутся под кнопкой «Фильтры»</li>
+            <li>Сессия длится 3 дня, выход — кнопка «Выйти» в шапке</li>
+        </ul>
+
         <p class="howto-note">
-            Хотите просто посмотреть? На экране входа есть кнопка «Войти как демо-пользователь».
+            Просто посмотреть? На экране входа есть кнопка «Войти как демо-пользователь».
         </p>
     </div>
 </section>
