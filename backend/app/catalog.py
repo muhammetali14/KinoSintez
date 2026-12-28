@@ -5,7 +5,7 @@
 из ``movies.json``. Наши 105 фильмов привязываются к TMDB по названию и году.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 from decimal import Decimal
 from typing import Any
@@ -104,7 +104,64 @@ def _discover(tmdb: TMDBClient, media: str, q: CatalogQuery, extra: dict[str, An
     return [{**item, "media_type": media} for item in data.get("results", [])]
 
 
+def _genre_from_query(text: str) -> str | None:
+    """Жанр, если запрос — это его название: «комедия», «комедии», «Ужасы»."""
+    word = text.strip().lower()
+    if len(word) < 4 or " " in word:
+        return None
+    for genre in GENRE_FILTER:
+        stem = genre.lower()[:-1]  # «комеди», «драм», «ужас»
+        if word.startswith(stem) or (len(word) >= 5 and stem.startswith(word)):
+            return genre
+    return None
+
+
+# Передачи, где человек играет самого себя: ток-шоу, новости, реалити
+NOT_ROLES = {10763, 10764, 10767}
+SELF_ROLES = ("self", "himself", "herself", "камео", "в роли себя")
+
+
+def _person(tmdb: TMDBClient, text: str) -> dict | None:
+    """Человек, если TMDB на первом месте нашёл именно его («дикаприо», «нолан»)."""
+    data = tmdb.get("/search/multi", query=text, page=1, include_adult="false")
+    results = data.get("results", [])
+    if results and results[0].get("media_type") == "person":
+        return results[0]
+    return None
+
+
+def _filmography(tmdb: TMDBClient, person: dict) -> list[dict]:
+    """Фильмы и сериалы человека: роли актёра или режиссёрские работы."""
+    data = tmdb.get(f"/person/{person['id']}/combined_credits", ttl=DETAILS_TTL)
+    if person.get("known_for_department") == "Directing":
+        credits = [c for c in data.get("crew", []) if c.get("job") == "Director"]
+    else:
+        credits = [
+            c
+            for c in data.get("cast", [])
+            if not NOT_ROLES & set(c.get("genre_ids", []))
+            and not (c.get("character") or "").lower().startswith(SELF_ROLES)
+        ]
+    seen: set[tuple[str, int]] = set()
+    items = []
+    for c in sorted(credits, key=lambda c: c.get("popularity") or 0, reverse=True):
+        key = (c.get("media_type"), c.get("id"))
+        if key[0] in ("movie", "tv") and key not in seen:
+            seen.add(key)
+            items.append(c)
+    return items
+
+
 def _search(tmdb: TMDBClient, q: CatalogQuery) -> list[dict]:
+    person = _person(tmdb, q.search)
+    if person:
+        items = _filmography(tmdb, person)
+        if q.sort != "popular":
+            items.sort(key=_sort_key(q.sort), reverse=True)
+        items = _sift(items, q, "multi")
+        start = (q.page - 1) * PAGE_SIZE
+        return items[start : start + PAGE_SIZE]
+
     media = TYPE_SPECS[q.type][0] if q.type in TYPE_SPECS else "multi"
     params: dict[str, Any] = {"query": q.search, "page": q.page, "include_adult": "false"}
     if q.year and media == "movie":
@@ -117,7 +174,11 @@ def _search(tmdb: TMDBClient, q: CatalogQuery) -> list[dict]:
         for item in data.get("results", [])
         if item.get("media_type", media) in ("movie", "tv")
     ]
-    # Поиск TMDB не умеет фильтровать по жанру и типу — досеиваем сами
+    return _sift(items, q, media)
+
+
+def _sift(items: list[dict], q: CatalogQuery, media: str) -> list[dict]:
+    """Поиск TMDB не умеет фильтровать по жанру и типу — досеиваем сами."""
     if q.genre in GENRE_FILTER:
         ids = GENRE_FILTER[q.genre]
         items = [i for i in items if ids[i["media_type"]] in i.get("genre_ids", [])]
@@ -130,6 +191,10 @@ def _search(tmdb: TMDBClient, q: CatalogQuery) -> list[dict]:
 
 def fetch_page(tmdb: TMDBClient, q: CatalogQuery) -> list[dict]:
     """Страница каталога TMDB в виде словарей для :func:`upsert`."""
+    genre = _genre_from_query(q.search) if q.search and not q.genre else None
+    if genre:
+        # «комедия» в строке поиска — это подборка жанра, а не фильмы со словом в названии
+        q = replace(q, search=None, genre=genre)
     if q.search:
         raw = _search(tmdb, q)
     elif q.type in TYPE_SPECS:

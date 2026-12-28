@@ -41,6 +41,24 @@ DETAILS = {
 }  # fmt: skip
 
 
+PERSON = {
+    "id": 6193,
+    "media_type": "person",
+    "name": "Леонардо ДиКаприо",
+    "known_for_department": "Acting",
+}
+CREDITS = {
+    "cast": [
+        item(27205, "Начало", "2010-07-15", character="Cobb", popularity=80),
+        item(900010, "Титаник", "1997-11-18", genres=(18, 10749), character="Jack", popularity=95),
+        item(900011, "Вечернее шоу", "2015-01-01", media="tv", genres=(10767,), character="Self"),
+        item(900012, "Документалка", "2019-01-01", genres=(99,), character="Himself"),
+        item(900010, "Титаник", "1997-11-18", genres=(18, 10749), character="Jack", popularity=95),
+    ],
+    "crew": [],
+}  # fmt: skip
+
+
 class FakeTMDB:
     enabled = True
 
@@ -58,6 +76,10 @@ class FakeTMDB:
         if path.startswith("/discover/"):
             media = path.rsplit("/", 1)[1]
             return {"results": [i for i in TRENDING if i["media_type"] == media]}
+        if path == "/search/multi" and params["query"].lower() == "дикаприо":
+            return {"results": [PERSON, item(900099, "Дикаприо в названии", "2015-01-01")]}
+        if path == "/person/6193/combined_credits":
+            return CREDITS
         if path.startswith("/search/"):
             q = params["query"].lower()
             found = [i for i in TRENDING if q in (i.get("title") or i.get("name")).lower()]
@@ -188,3 +210,20 @@ def test_client_backs_off_after_network_error(monkeypatch):
         with pytest.raises(TMDBError):
             client.get("/trending/all/week")
     assert len(calls) == 1  # после первого сбоя запросы не ждут таймаут
+
+
+def test_search_by_actor_shows_filmography(client, tmdb):
+    movies = client.get("/movies", params={"page": 1, "search": "дикаприо"}).json()
+    # фильмы актёра по популярности, без ток-шоу, ролей «самого себя» и повторов
+    assert [m["title"] for m in movies] == ["Титаник", "Начало"]
+    assert ("/person/6193/combined_credits", {}) in [(p, {}) for p, _ in tmdb.calls]
+    drama = client.get("/movies", params={"page": 1, "search": "дикаприо", "genre": "Мелодрама"})
+    assert [m["title"] for m in drama.json()] == ["Титаник"]
+    assert client.get("/movies", params={"page": 2, "search": "дикаприо"}).json() == []
+
+
+def test_search_by_genre_name_opens_genre(client, tmdb):
+    client.get("/movies", params={"page": 1, "search": "Комедии"})
+    discover = [params for path, params in tmdb.calls if path.startswith("/discover/")]
+    assert discover and all("35" in str(p["with_genres"]) for p in discover)
+    assert not [path for path, _ in tmdb.calls if path.startswith("/search/")]
